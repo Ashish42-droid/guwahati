@@ -1,0 +1,64 @@
+# Spend It Right — AI-Native Creator Campaign Co-Pilot (MERN + Python ML)
+
+**Challenge:** ENCODE (UDGAM 27) × Live2.ai  
+**Dataset:** [`lingbow/tiktok-video-engagement-200k`](https://huggingface.co/datasets/lingbow/tiktok-video-engagement-200k) (199,000 real TikTok posts across 1,607 anonymized creators, joined across `videos.parquet`, `engagement_daily.parquet` at day-7 snapshots, and `creator_daily.parquet` pre-post snapshots).
+
+---
+
+## Architecture (MERN + Python ML Microservice)
+
+1. **React + Vite + Tailwind UI (`client/`):**
+   - Split-pane AI-native campaign co-pilot workspace (no creator search forms or filter tables).
+   - Displays visual **80% CQR confidence bars** per creator, proportional budget splits, **Trade-offs & Agent Disagreements**, interactive pushback thread, campaign revision history (`v1`, `v2`...), CSV brief export, and **Approve & Lock Plan**.
+2. **Express + MongoDB Gateway (`server/`):**
+   - Persists campaigns, revision history, pushback threads, and approval state in MongoDB via `Mongoose` (`server/models/Campaign.js`), with automatic local JSON fallback (`server/db.js`) when a local `mongod` instance is not running.
+   - Proxies ML inference and validation calls to the Python ML service.
+3. **Python ML Microservice (`backend/`):**
+   - **Trend Scout (`backend/models.py`):** Forecasts weekly growth slopes across 9 macro topics and 12 niche subtopics (`sunscreen`, `skincare`, `college`, `tutorial`, `review`, `grwm`, etc.) strictly before `CUTOFF_DATE = 2024-10-01`.
+   - **Influencer Intel (`backend/models.py`):** Trains 3 quantile `HistGradientBoostingRegressor` models (`p10`, `p50`, `p90`) on `log1p(views)` using strictly causal pre-post features + **Conformalized Quantile Regression (CQR)** calibration for an **80% prediction interval**.
+   - **Campaign Auditor (`backend/models.py`):** Audits pre-cutoff engagement integrity (engagement-rate skew vs. comment/like ratio, viral-spike volatility, ad saturation, and AI-content share).
+   - **Coordinator (`backend/agents.py`):** Parses plain-language goals, settles agent disagreements, optimizes budget allocation, and handles conversational pushback.
+
+### Privacy & Simulation Disclosure
+- All creator IDs are deterministically anonymized (`Creator_0001`–`Creator_1607`); raw `author_id`, `video_id`, and post text descriptions are stripped.
+- **Real data:** Day-7 views (`play_count`), likes, comments, shares, collects, pre-post follower counts (`creator_daily`), dates, topics, and content metadata.
+- **Simulated data (clearly labeled):** Creator INR rate cards (`simulated_price_inr`, computed purely from pre-cutoff follower counts) and campaign budgets.
+
+---
+
+## 4 Mandatory Validation Check Results (`CUTOFF_DATE = 2024-10-01`)
+
+Evaluated strictly on **57,427 held-out real posts** (`2024-10-01` to `2024-11-09`) after training on **141,573 older posts** (`2024-06-24` to `2024-09-30`):
+
+1. **Temporal Split Accuracy:**
+   - **Influencer Intel:** `0.599` Log-MAE · `0.972` RMSLE · `203` views Median AE · `20,988` views Mean AE
+2. **Comparison vs. Two Baselines (Same Held-Out Posts):**
+   - **Creator's Recent 3-Post Average:** `0.759` Log-MAE · `272` views Median AE · `32,795` views Mean AE *(Model outperforms on all metrics)*
+   - **Untrained Follower-Tier Heuristic:** `1.101` Log-MAE · `579` views Median AE · `23,893` views Mean AE *(Model outperforms on all metrics)*
+3. **80% Confidence Interval Calibration (CQR):**
+   - Target: `80.0%` → **Actual coverage on held-out posts: `80.1%`**
+4. **Plan Backtest on Real Oct–Nov Posts (₹10,00,000 Budget):**
+   - **Our Co-Pilot Plan:** `9` creators (`₹9,99,000` simulated spend) → **`1,503,714` real mean day-7 views** (`786,849` median)
+   - **Most-Followed Creators Baseline:** `2` mega creators (`₹10,00,000` simulated spend) → **`370,514` real mean day-7 views** (`21,846` median)
+   - **Real Views Lift:** **`+305.8%`**
+
+---
+
+## Run Locally (Full MERN + Python Stack)
+
+```bash
+# 1. Python ML Setup & Data Preparation
+pip install -r requirements.txt
+python -m backend.prepare_real_data
+
+# 2. Start Python ML Microservice (port 8000)
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# 3. Start Express + MongoDB Gateway (port 5000)
+cd server && npm install && npm start
+
+# 4. Build or run React UI (port 5173 in dev, or served at :5000 after build)
+cd client && npm install && npm run build
+```
+
+Open `http://127.0.0.1:5000` (production build served by Express) or `http://127.0.0.1:5173` (Vite dev server).
