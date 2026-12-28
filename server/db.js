@@ -12,10 +12,14 @@ let useMongo = false;
 
 export async function connectDB() {
   const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/spend_it_right";
+  const safeUri = uri.replace(/:\/\/[^@]+@/, "://***@");
+  const isSrv = uri.startsWith("mongodb+srv://");
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 1800 });
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: isSrv ? 10000 : 1800,
+    });
     useMongo = true;
-    console.log(`[DB] Connected to MongoDB at ${uri}`);
+    console.log(`[DB] Connected to MongoDB at ${safeUri}`);
   } catch (err) {
     useMongo = false;
     fs.mkdirSync(path.dirname(FALLBACK_DB_PATH), { recursive: true });

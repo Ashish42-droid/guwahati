@@ -2,16 +2,25 @@ import express from "express";
 import { CampaignStore } from "../db.js";
 
 const router = express.Router();
-const ML_API_URL = process.env.ML_API_URL || "http://127.0.0.1:8000";
+const getMlApiUrl = () => process.env.ML_API_URL || "http://127.0.0.1:8000";
 
 async function callML(endpoint, options = {}) {
-  const res = await fetch(`${ML_API_URL}${endpoint}`, {
+  const res = await fetch(`${getMlApiUrl()}${endpoint}`, {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Python ML service error (${res.status}): ${body}`);
+    const raw = await res.text();
+    let detail = raw;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.detail) detail = parsed.detail;
+    } catch {
+      // keep raw text
+    }
+    const err = new Error(detail || `Python ML service error (${res.status})`);
+    err.status = res.status >= 400 && res.status < 500 ? res.status : 502;
+    throw err;
   }
   return res.json();
 }
@@ -23,12 +32,26 @@ function makeTitle(goalText, budget) {
   return `${short} (₹${lakh}L)`;
 }
 
-router.get("/validation", async (_req, res) => {
+router.get("/validation", async (req, res) => {
   try {
-    const data = await callML("/api/validation");
+    const runLlm = req.query.run_llm === "true" || req.query.run_llm === "1";
+    const qs = runLlm ? "?run_llm=true" : "";
+    const data = await callML(`/api/validation${qs}`);
     res.json(data);
   } catch (err) {
-    res.status(502).json({ error: err.message });
+    res.status(err.status || 502).json({ error: err.message });
+  }
+});
+
+router.post("/validation/llm-baseline", async (req, res) => {
+  try {
+    const force = req.query.force === "false" ? "false" : "true";
+    const data = await callML(`/api/validation/llm-baseline?force=${force}`, {
+      method: "POST",
+    });
+    res.json(data);
+  } catch (err) {
+    res.status(err.status || 502).json({ error: err.message });
   }
 });
 
@@ -141,7 +164,13 @@ router.post("/campaigns/:id/pushback", async (req, res) => {
       }
     });
 
-    res.json({ campaign: updated, reply: mlResp.reply, action: mlResp.action });
+    res.json({
+      campaign: updated,
+      reply: mlResp.reply,
+      action: mlResp.action,
+      ai_mode: mlResp.ai_mode || "deterministic",
+      ai_model: mlResp.ai_model || null,
+    });
   } catch (err) {
     res.status(502).json({ error: err.message });
   }

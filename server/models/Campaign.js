@@ -40,4 +40,6 @@ const campaignSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+campaignSchema.index({ updatedAt: -1 });
+
 export const CampaignModel = mongoose.model("Campaign", campaignSchema);

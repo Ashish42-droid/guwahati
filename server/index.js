@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./env.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +14,15 @@ const ML_API_URL = process.env.ML_API_URL || "http://127.0.0.1:8000";
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "4mb" }));
+app.use("/api", (req, res, next) => {
+  const t0 = performance.now();
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    res.setHeader("X-Response-Time-Ms", (performance.now() - t0).toFixed(1));
+    return origJson(body);
+  };
+  next();
+});
 
 app.get("/api/health", async (_req, res) => {
   let mlStatus = "unreachable";

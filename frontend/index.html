@@ -48,6 +48,7 @@
         <button onclick="setGoal('Launch a budget skincare routine with ₹6,00,000 focusing on tutorials.')" class="underline hover:text-indigo-300 cursor-pointer">Skincare Tutorials (₹6L)</button>
         <button onclick="setGoal('Promote a fitness recovery drink with ₹8 lakh.')" class="underline hover:text-indigo-300 cursor-pointer">Fitness Recovery (₹8L)</button>
       </div>
+      <div id="plan-error" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs rounded-xl p-3"></div>
       <div id="clarify-banner" class="hidden bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs rounded-xl p-3"></div>
     </section>
 
@@ -72,7 +73,7 @@
         <div class="flex flex-col md:flex-row gap-2">
           <input id="pushback-input" type="text"
             class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-            placeholder="e.g., Cut the budget to ₹6,00,000  |  Why not Creator_0042?  |  Remove Creator_0105" />
+            placeholder="e.g., Cut the budget to ₹6,00,000  |  Why not Maya Kapoor?  |  Remove Aarav Sharma" />
           <button onclick="sendPushback()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium cursor-pointer">Update Plan</button>
         </div>
         <div id="pushback-reply" class="text-sm text-emerald-200 hidden bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/30"></div>
@@ -122,7 +123,10 @@
       document.getElementById('goal-input').value = txt;
       excludeCreators = [];
       includeCreators = [];
-      document.getElementById('pushback-reply').classList.add('hidden');
+      const replyEl = document.getElementById('pushback-reply');
+      replyEl.textContent = '';
+      replyEl.classList.add('hidden');
+      document.getElementById('plan-error').classList.add('hidden');
       generatePlan();
     }
 
@@ -144,15 +148,34 @@
       currentGoal = goal;
       excludeCreators = [];
       includeCreators = [];
-      const res = await fetch('/api/plan', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ goal })
-      });
-      const data = await res.json();
-      currentBudget = data.summary.budget_inr;
-      renderPlan(data);
-      showTab('plan');
+      const replyEl = document.getElementById('pushback-reply');
+      replyEl.textContent = '';
+      replyEl.classList.add('hidden');
+      const errEl = document.getElementById('plan-error');
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+      document.getElementById('pushback-input').value = '';
+      const btn = document.getElementById('btn-plan');
+      btn.disabled = true;
+      btn.textContent = 'Building...';
+      try {
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ goal })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed to build plan');
+        currentBudget = data.summary.budget_inr;
+        renderPlan(data);
+        showTab('plan');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not build spending plan.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Build Spending Plan';
+      }
     }
 
     function quickPushback(msg) {
@@ -161,29 +184,39 @@
     }
 
     async function sendPushback() {
-      const msg = document.getElementById('pushback-input').value.trim();
+      const inputEl = document.getElementById('pushback-input');
+      const msg = inputEl.value.trim();
       if (!msg) return;
-      const res = await fetch('/api/pushback', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          current_goal: currentGoal,
-          current_budget: currentBudget,
-          message: msg,
-          exclude_creators: excludeCreators,
-          include_creators: includeCreators
-        })
-      });
-      const data = await res.json();
-      const replyEl = document.getElementById('pushback-reply');
-      replyEl.textContent = data.reply;
-      replyEl.classList.remove('hidden');
-      if (data.updated_goal) currentGoal = data.updated_goal;
-      if (data.exclude_creators) excludeCreators = data.exclude_creators;
-      if (data.include_creators) includeCreators = data.include_creators;
-      if (data.plan) {
-        currentBudget = data.plan.summary.budget_inr;
-        renderPlan(data.plan);
+      const errEl = document.getElementById('plan-error');
+      errEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/pushback', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            current_goal: currentGoal,
+            current_budget: currentBudget,
+            message: msg,
+            exclude_creators: excludeCreators,
+            include_creators: includeCreators
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed to update plan');
+        const replyEl = document.getElementById('pushback-reply');
+        replyEl.textContent = data.reply;
+        replyEl.classList.remove('hidden');
+        inputEl.value = '';
+        if (data.updated_goal) currentGoal = data.updated_goal;
+        if (data.exclude_creators) excludeCreators = data.exclude_creators;
+        if (data.include_creators) includeCreators = data.include_creators;
+        if (data.plan) {
+          currentBudget = data.plan.summary.budget_inr;
+          renderPlan(data.plan);
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not update plan.';
+        errEl.classList.remove('hidden');
       }
     }
 
@@ -207,7 +240,7 @@
         <div class="glass rounded-2xl p-4">
           <div class="text-xs text-slate-400">Creators Backed</div>
           <div class="text-xl font-bold text-white mt-1">${s.creators_backed}</div>
-          <div class="text-xs text-emerald-400 mt-0.5">Verified by Campaign Auditor</div>
+          <div class="text-xs ${s.creators_backed > 0 ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${s.creators_backed > 0 ? 'Verified by Campaign Auditor' : 'Budget below lowest creator rate'}</div>
         </div>
         <div class="glass rounded-2xl p-4">
           <div class="text-xs text-slate-400">Expected Day-7 Views (Median)</div>
@@ -225,34 +258,65 @@
         <span><strong>Note:</strong> ${s.simulated_label}</span>
       `;
 
-      document.getElementById('recommendations-list').innerHTML = data.recommendations.map(c => `
-        <div class="glass rounded-2xl p-4 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-white">${c.creator_id}</span>
-              <span class="badge bg-slate-800 text-slate-300 uppercase">${c.tier} (${(c.followers/1000).toFixed(1)}k)</span>
-              <span class="badge bg-indigo-500/20 text-indigo-300">${c.topic.replace(/_/g, ' ')}</span>
-              <span class="badge bg-emerald-500/20 text-emerald-300">Trust ${c.trust_score}</span>
+      if (!data.recommendations || data.recommendations.length === 0) {
+        const suggestedBudget = Math.max(15000, s.min_eligible_price_inr || 25000);
+        const msg = s.empty_state_message || `Your budget of ₹${s.budget_inr.toLocaleString('en-IN')} is too low to afford any matching verified creator.`;
+        document.getElementById('recommendations-list').innerHTML = `
+          <div class="glass rounded-2xl p-6 border border-amber-500/30 bg-amber-500/5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-semibold text-amber-200">No creators fit within ₹${s.budget_inr.toLocaleString('en-IN')}</h3>
+              <span class="badge bg-amber-500/20 text-amber-200">Budget too low</span>
             </div>
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-semibold text-white">₹${c.simulated_price_inr.toLocaleString('en-IN')} <span class="text-xs text-slate-400 font-normal">(sim)</span></span>
-              <button onclick="quickPushback('Remove ${c.creator_id}')" class="text-xs text-slate-400 hover:text-rose-300 underline cursor-pointer">Swap out</button>
+            <p class="text-sm text-slate-300 leading-relaxed">${msg}</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="quickPushback('Set budget to ₹${suggestedBudget.toLocaleString('en-IN')}')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer">
+                Try ₹${suggestedBudget.toLocaleString('en-IN')} budget
+              </button>
+              <button onclick="quickPushback('Include all tiers')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer">
+                Allow all creator tiers
+              </button>
             </div>
           </div>
-          <p class="text-sm text-slate-300">${c.reason}</p>
-        </div>
-      `).join('');
+        `;
+      } else {
+        document.getElementById('recommendations-list').innerHTML = data.recommendations.map(c => {
+          const displayName = c.creator_name || c.creator_id;
+          return `
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-white">${displayName}</span>
+                ${c.creator_name ? `<span class="text-xs text-slate-400 font-mono">${c.creator_id}</span>` : ''}
+                <span class="badge bg-slate-800 text-slate-300 uppercase">${c.tier} (${(c.followers/1000).toFixed(1)}k)</span>
+                <span class="badge bg-indigo-500/20 text-indigo-300">${c.topic.replace(/_/g, ' ')}</span>
+                <span class="badge bg-emerald-500/20 text-emerald-300">Trust ${c.trust_score}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-semibold text-white">₹${c.simulated_price_inr.toLocaleString('en-IN')} <span class="text-xs text-slate-400 font-normal">(sim)</span></span>
+                <button onclick="quickPushback('Remove ${displayName}')" class="text-xs text-slate-400 hover:text-rose-300 underline cursor-pointer">Swap out</button>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300">${c.reason}</p>
+          </div>
+        `;
+        }).join('');
+      }
 
-      document.getElementById('skipped-list').innerHTML = data.trade_offs_and_skipped.map(c => `
-        <div class="glass rounded-2xl p-3.5 space-y-1.5 border-l-2 ${c.audit_status === 'flagged' ? 'border-rose-500' : 'border-slate-600'}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-sm text-white">${c.creator_id} <span class="text-xs text-slate-400">(${c.tier}, ₹${c.simulated_price_inr.toLocaleString('en-IN')})</span></span>
-            <span class="badge ${c.audit_status === 'flagged' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400'}">${c.audit_status}</span>
+      document.getElementById('skipped-list').innerHTML = (data.trade_offs_and_skipped && data.trade_offs_and_skipped.length > 0)
+        ? data.trade_offs_and_skipped.map(c => {
+          const displayName = c.creator_name || c.creator_id;
+          return `
+          <div class="glass rounded-2xl p-3.5 space-y-1.5 border-l-2 ${c.audit_status === 'flagged' ? 'border-rose-500' : 'border-slate-600'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm text-white">${displayName} <span class="text-xs text-slate-400">(${c.creator_name ? `${c.creator_id}, ` : ''}${c.tier}, ₹${c.simulated_price_inr.toLocaleString('en-IN')})</span></span>
+              <span class="badge ${c.audit_status === 'flagged' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400'}">${c.audit_status}</span>
+            </div>
+            <p class="text-xs text-slate-400">${c.skip_reason}</p>
+            <button onclick="quickPushback('Why not ${displayName}?')" class="text-xs text-indigo-300 hover:underline cursor-pointer">Ask: Why not ${displayName}?</button>
           </div>
-          <p class="text-xs text-slate-400">${c.skip_reason}</p>
-          <button onclick="quickPushback('Why not ${c.creator_id}?')" class="text-xs text-indigo-300 hover:underline cursor-pointer">Ask: Why not ${c.creator_id}?</button>
-        </div>
-      `).join('');
+        `;
+        }).join('')
+        : '<div class="glass rounded-2xl p-4 text-xs text-slate-400">No skipped trade-off conflicts in this plan.</div>';
 
       document.getElementById('risks-list').innerHTML = data.what_could_prove_it_wrong.map(r => `<li>${r}</li>`).join('');
     }
@@ -269,10 +333,16 @@
           <div class="text-lg font-bold text-white">Log-MAE: ${v.check_1_temporal_split.model_log_mae} · Median AE: ${v.check_1_temporal_split.model_median_abs_err.toLocaleString()} views</div>
           <div class="text-xs text-slate-400">Mean AE: ${v.check_1_temporal_split.model_mean_abs_err.toLocaleString()} views | RMSLE: ${v.check_1_temporal_split.model_rmsle}</div>
         </div>
-        <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1">
+        <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1.5">
           <div class="text-xs text-indigo-300 font-semibold">2. Baseline Comparison (Same Test Posts)</div>
           <div class="text-sm text-slate-200">Recent 3-Post Avg: Log-MAE ${v.check_2_baselines.recent_avg_log_mae} · MdAE ${v.check_2_baselines.recent_avg_median_abs_err.toLocaleString()} (MAE ${v.check_2_baselines.recent_avg_mean_abs_err.toLocaleString()})</div>
-          <div class="text-sm text-slate-200">Untrained Follower Heuristic: Log-MAE ${v.check_2_baselines.llm_heuristic_log_mae} · MdAE ${v.check_2_baselines.llm_heuristic_median_abs_err.toLocaleString()} (MAE ${v.check_2_baselines.llm_heuristic_mean_abs_err.toLocaleString()})</div>
+          ${v.check_2_baselines.zero_shot_llm_log_mae !== undefined && v.check_2_baselines.zero_shot_llm_log_mae !== null ? `
+          <div class="text-sm text-slate-200">
+            Zero-Shot LLM Baseline (${v.check_2_baselines.zero_shot_llm_model || 'LLM'}, n=${v.check_2_baselines.zero_shot_llm_sample_n}): Log-MAE ${v.check_2_baselines.zero_shot_llm_log_mae} · MdAE ${Number(v.check_2_baselines.zero_shot_llm_median_abs_err).toLocaleString()} (MAE ${Number(v.check_2_baselines.zero_shot_llm_mean_abs_err).toLocaleString()})
+            <span class="block text-xs text-slate-400 mt-0.5">Same ${v.check_2_baselines.zero_shot_llm_sample_n}-post sample — Influencer Intel ML: Log-MAE ${v.check_2_baselines.zero_shot_llm_sample_model_log_mae} · MdAE ${Number(v.check_2_baselines.zero_shot_llm_sample_model_mdae).toLocaleString()}</span>
+          </div>
+          ` : ''}
+          <div class="text-xs text-slate-400 pt-0.5">Untrained Follower Heuristic (Ref): Log-MAE ${v.check_2_baselines.llm_heuristic_log_mae} · MdAE ${v.check_2_baselines.llm_heuristic_median_abs_err.toLocaleString()} (MAE ${v.check_2_baselines.llm_heuristic_mean_abs_err.toLocaleString()})</div>
         </div>
         <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1">
           <div class="text-xs text-indigo-300 font-semibold">3. 80% Confidence Calibration (CQR)</div>
@@ -286,6 +356,19 @@
         </div>
       `;
     }
+
+    document.getElementById('goal-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        generatePlan();
+      }
+    });
+    document.getElementById('pushback-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendPushback();
+      }
+    });
 
     generatePlan();
   </script>

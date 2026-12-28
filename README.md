@@ -20,6 +20,7 @@
    - **Coordinator (`backend/agents.py`):** Parses plain-language goals, settles agent disagreements, optimizes budget allocation, and handles conversational pushback.
 
 ### Privacy & Simulation Disclosure
+
 - All creator IDs are deterministically anonymized (`Creator_0001`–`Creator_1607`); raw `author_id`, `video_id`, and post text descriptions are stripped.
 - **Real data:** Day-7 views (`play_count`), likes, comments, shares, collects, pre-post follower counts (`creator_daily`), dates, topics, and content metadata.
 - **Simulated data (clearly labeled):** Creator INR rate cards (`simulated_price_inr`, computed purely from pre-cutoff follower counts) and campaign budgets.
@@ -32,9 +33,10 @@ Evaluated strictly on **57,427 held-out real posts** (`2024-10-01` to `2024-11-0
 
 1. **Temporal Split Accuracy:**
    - **Influencer Intel:** `0.599` Log-MAE · `0.972` RMSLE · `203` views Median AE · `20,988` views Mean AE
-2. **Comparison vs. Two Baselines (Same Held-Out Posts):**
-   - **Creator's Recent 3-Post Average:** `0.759` Log-MAE · `272` views Median AE · `32,795` views Mean AE *(Model outperforms on all metrics)*
-   - **Untrained Follower-Tier Heuristic:** `1.101` Log-MAE · `579` views Median AE · `23,893` views Mean AE *(Model outperforms on all metrics)*
+2. **Comparison vs. Baselines (Same Held-Out Posts):**
+   - **Creator's Recent 3-Post Average:** `0.759` Log-MAE · `272` views Median AE · `32,795` views Mean AE _(Model outperforms on all metrics)_
+   - **Zero-Shot LLM Baseline (`gemini-3.5-flash-lite`, `n=150` stratified held-out sample):** `0.667` Log-MAE · `286` views Median AE · `11,791` views Mean AE _(Influencer Intel ML scores `0.486` Log-MAE / `196` views Median AE on the same `150`-post sample)_
+   - **Untrained Follower-Tier Heuristic (Reference):** `1.101` Log-MAE · `579` views Median AE · `23,893` views Mean AE _(Model outperforms on all metrics)_
 3. **80% Confidence Interval Calibration (CQR):**
    - Target: `80.0%` → **Actual coverage on held-out posts: `80.1%`**
 4. **Plan Backtest on Real Oct–Nov Posts (₹10,00,000 Budget):**
@@ -47,17 +49,21 @@ Evaluated strictly on **57,427 held-out real posts** (`2024-10-01` to `2024-11-0
 ## Run Locally (Full MERN + Python Stack)
 
 ```bash
-# 1. Python ML Setup & Data Preparation
+# 1. Configure Environment (.env)
+cp .env.example .env
+# Edit .env and add your GEMINI_API_KEY (optional; deterministic ML fallback works without it)
+
+# 2. Python ML Setup & Data Preparation
 pip install -r requirements.txt
 python -m backend.prepare_real_data
 
-# 2. Start Python ML Microservice (port 8000)
+# 3. Start Python ML Microservice (port 8000)
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
-# 3. Start Express + MongoDB Gateway (port 5000)
+# 4. Start Express + MongoDB Gateway (port 5000)
 cd server && npm install && npm start
 
-# 4. Build or run React UI (port 5173 in dev, or served at :5000 after build)
+# 5. Build or run React UI (port 5173 in dev, or served at :5000 after build)
 cd client && npm install && npm run build
 ```
 
