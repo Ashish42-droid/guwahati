@@ -36,7 +36,6 @@ export default function BudgetBar({
   const activeCreator = activeIdx >= 0 ? recommendations[activeIdx] : null;
   const activePalette = activeIdx >= 0 ? ALLOC_PALETTE[activeIdx % ALLOC_PALETTE.length] : null;
 
-  // Compute horizontal center of the highlighted segment for floating tooltip positioning
   let activeCenterPct = 50;
   if (activeIdx >= 0) {
     let cum = 0;
@@ -62,26 +61,26 @@ export default function BudgetBar({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-semibold text-[#0c1229]">How your budget is split</span>
-          <span className="tabular-nums text-[11px] px-2.5 py-0.5 rounded-full bg-[#e9edfb] text-[#2446c7] font-semibold">
+          <span className="text-[13px] font-semibold text-[#f1f6fc]">How your budget is split</span>
+          <span className="tabular-nums text-[11px] px-2.5 py-0.5 rounded-full bg-[#38bdf8]/15 border border-[#38bdf8]/30 text-[#7dd3fc] font-semibold">
             {utilizedPct}% used
           </span>
           {remainingInr > 0 && (
-            <span className="text-[11px] text-[#565b69] tabular-nums">
+            <span className="text-[11px] text-[#93a7be] tabular-nums">
               {fmtInr(remainingInr)} left over
             </span>
           )}
         </div>
 
-        <span className="text-[11px] text-[#6b707c]">
+        <span className="text-[11px] text-[#6e839b]">
           Hover to compare · Click a creator to inspect
         </span>
       </div>
 
-      {/* Segmented bar + floating popover tooltip BELOW bar (never overlaps header badges) */}
+      {/* Segmented bar + floating dark glass tooltip BELOW bar */}
       <div className="relative">
         <div
-          className="h-3.5 w-full rounded-full bg-[#eeede6] border border-[#e3e1d9] overflow-hidden flex gap-0.5 p-0.5"
+          className="h-3.5 w-full rounded-full bg-[#060b12] border border-white/10 overflow-hidden flex gap-0.5 p-0.5"
           role="group"
           aria-label="Share of budget for each creator"
         >
@@ -107,7 +106,7 @@ export default function BudgetBar({
                 onClick={() => onSelectCreator?.(c.creator_id)}
                 aria-label={`${getCreatorDisplayName(c)}: ${fmtInr(c.simulated_price_inr)} estimated, ${pct.toFixed(1)}% of budget`}
                 className={`${palette.bg} h-full min-w-[5px] rounded-full transition-opacity cursor-pointer ${
-                  dimmed ? "opacity-35" : "opacity-100"
+                  dimmed ? "opacity-30" : "opacity-100"
                 }`}
                 style={{ width: `${pct}%` }}
               />
@@ -128,7 +127,7 @@ export default function BudgetBar({
               }}
               onBlur={() => setHoveredLeftover(false)}
               aria-label={`Leftover budget: ${fmtInr(remainingInr)}, ${leftoverPctRound}% of budget`}
-              className="h-full min-w-[4px] rounded-full bg-[#d6d3c8] hover:bg-[#c8c5b9] transition-colors cursor-default"
+              className="h-full min-w-[4px] rounded-full bg-white/16 hover:bg-white/25 transition-colors cursor-default"
               style={{ width: `${leftoverPct}%` }}
             />
           )}
@@ -137,7 +136,7 @@ export default function BudgetBar({
         {(activeCreator || hoveredLeftover) && (
           <div
             role="tooltip"
-            className="hidden sm:block pointer-events-none absolute top-[calc(100%+8px)] z-30 -translate-x-1/2 w-56 rounded-xl bg-white border border-[#e3e1d9] shadow-[var(--shadow-float)] px-3 py-2 text-[11px] transition-all duration-150"
+            className="hidden sm:block pointer-events-none absolute top-[calc(100%+8px)] z-30 -translate-x-1/2 w-56 rounded-xl bg-[#071019]/96 backdrop-blur-xl border border-[#38bdf8]/35 shadow-[var(--shadow-float)] px-3 py-2 text-[11px]"
             style={{ left: `${activeCenterPct}%` }}
           >
             {activeCreator ? (
@@ -149,14 +148,14 @@ export default function BudgetBar({
                   {getInitials(getCreatorDisplayName(activeCreator))}
                 </span>
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#0c1229] truncate">
+                  <div className="font-semibold text-[#f1f6fc] truncate">
                     {getCreatorDisplayName(activeCreator)} ({activeSharePct}%)
                   </div>
-                  <div className="text-[#565b69] tabular-nums">
+                  <div className="text-[#93a7be] tabular-nums">
                     {fmtInr(activeCreator.simulated_price_inr)} est. · {fmtTier(activeCreator.tier, { short: true })}
                   </div>
                   {activeCpm && (
-                    <div className="text-[#2446c7] font-medium tabular-nums">
+                    <div className="text-[#38bdf8] font-medium tabular-nums">
                       ~{fmtInr(activeCpm)} / 1k views · {fmtViews(activeCreator.pred_median)} typ.
                     </div>
                   )}
@@ -164,8 +163,8 @@ export default function BudgetBar({
               </div>
             ) : (
               <div>
-                <div className="font-semibold text-[#0c1229]">Unspent buffer ({leftoverPctRound}%)</div>
-                <div className="text-[#565b69] tabular-nums">
+                <div className="font-semibold text-[#f1f6fc]">Unspent buffer ({leftoverPctRound}%)</div>
+                <div className="text-[#93a7be] tabular-nums">
                   {fmtInr(remainingInr)} kept aside for negotiation or extra boosts.
                 </div>
               </div>
@@ -197,13 +196,13 @@ export default function BudgetBar({
               onClick={() => onSelectCreator?.(c.creator_id)}
               className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer tabular-nums ${
                 isHighlighted
-                  ? "bg-[#e9edfb] border-[#2446c7]/40 text-[#0c1229] font-medium"
-                  : "bg-[#f7f6f1] border-[#e3e1d9] text-[#565b69] hover:text-[#0c1229] hover:border-[#c8c5b9]"
+                  ? "bg-[#38bdf8]/15 border-[#38bdf8]/45 text-[#f1f6fc] font-medium"
+                  : "bg-white/4 border-white/10 text-[#93a7be] hover:text-[#f1f6fc] hover:border-white/25"
               }`}
             >
               <span className={`w-2 h-2 rounded-full shrink-0 ${palette.bg}`} aria-hidden="true" />
-              <span className="font-medium text-[#1d2130]">{getCreatorDisplayName(c)}</span>
-              <span className="text-[#6b707c]">· {pct}%</span>
+              <span className="font-medium text-[#dce6f2]">{getCreatorDisplayName(c)}</span>
+              <span className="text-[#6e839b]">· {pct}%</span>
             </button>
           );
         })}
@@ -215,9 +214,9 @@ export default function BudgetBar({
               setHoveredLeftover(true);
             }}
             onMouseLeave={() => setHoveredLeftover(false)}
-            className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-[#c8c5b9] bg-white text-[#6b707c] tabular-nums"
+            className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-white/16 bg-transparent text-[#8fa3ba] tabular-nums"
           >
-            <span className="w-2 h-2 rounded-full bg-[#c8c5b9]" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-white/25" aria-hidden="true" />
             <span>Leftover · {leftoverPct < 1 && leftoverPct > 0 ? "<1" : leftoverPctRound}%</span>
           </span>
         )}

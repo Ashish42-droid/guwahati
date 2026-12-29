@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import Navbar from "./Navbar";
+import InteractiveHero from "./InteractiveHero";
 import HeroStage from "./HeroStage";
 import FeatureCarousel from "./FeatureCarousel";
 import ProofAndArchitecture from "./ProofAndArchitecture";
@@ -59,12 +60,13 @@ export default function LandingPage({
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f7f6f1] text-[#1d2130]">
+    <div className="min-h-screen bg-[#070b0f] text-[#dce6f2]">
       <Navbar
         onOpenWorkspace={onOpenWorkspace}
         onOpenValidation={onOpenValidation}
       />
       <main>
+        <InteractiveHero onOpenWorkspace={onOpenWorkspace} />
         <HeroStage
           goalInput={goalInput}
           onChangeGoal={onChangeGoal}

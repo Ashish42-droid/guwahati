@@ -1,6 +1,6 @@
 import React from "react";
 import { AlertTriangle, ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
-import { fmtCampaignTitle, fmtFollowers, fmtInr, fmtTier, getCreatorDisplayName, sanitizePlainText } from "../utils/format";
+import { fmtFollowers, fmtInr, fmtTier, getCreatorDisplayName, sanitizePlainText } from "../utils/format";
 
 export default function ConflictsPanel({
   skipped = [],
@@ -22,11 +22,11 @@ export default function ConflictsPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-[#0c1229]">
+          <span className="text-[13px] font-semibold text-[#f1f6fc]">
             Creators we left out, and why
           </span>
           {skipped.length > 0 && (
-            <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-full bg-[#f7f6f1] border border-[#e3e1d9] text-[#565b69] font-medium">
+            <span className="tabular-nums text-[11px] px-2 py-0.5 rounded-full bg-white/8 border border-white/12 text-[#a8bdd4] font-medium">
               {skipped.length}
             </span>
           )}
@@ -37,7 +37,7 @@ export default function ConflictsPanel({
             type="button"
             onClick={onToggleRisks}
             aria-expanded={showRisks}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#94570a] hover:text-[#1d2130] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#fbbf24] hover:text-[#fde68a] transition-colors cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{showRisks ? "Hide warnings" : "What could go wrong?"}</span>
@@ -51,12 +51,12 @@ export default function ConflictsPanel({
       </div>
 
       {(showRisks || expandedView) && risks.length > 0 && (
-        <div className="rounded-xl bg-[#f7ecda]/70 border border-[#94570a]/20 p-3.5 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#94570a]">
+        <div className="rounded-xl bg-[#f5b041]/10 border border-[#f5b041]/25 p-3.5 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#fcd34d]">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Keep in mind before spending</span>
           </div>
-          <ul className="text-xs text-[#704207] list-disc pl-5 space-y-1">
+          <ul className="text-xs text-[#fde68a]/90 list-disc pl-5 space-y-1">
             {risks.map((r, i) => (
               <li key={i}>{sanitizePlainText(r)}</li>
             ))}
@@ -79,22 +79,22 @@ export default function ConflictsPanel({
                 onClick={() => onAskWhyNot(displayName)}
                 className={`text-left rounded-xl p-3.5 border transition-colors cursor-pointer disabled:opacity-50 space-y-1.5 ${
                   isFlagged
-                    ? "bg-[#f8e3e5]/45 border-[#ae3443]/25 hover:bg-[#f8e3e5]/70 text-[#1d2130]"
-                    : "bg-[#f7f6f1] border-[#e3e1d9] hover:border-[#c8c5b9] text-[#1d2130]"
+                    ? "bg-[#fb7185]/8 border-[#fb7185]/28 hover:bg-[#fb7185]/14 text-[#dce6f2]"
+                    : "bg-white/4 border-white/10 hover:border-[#38bdf8]/35 text-[#dce6f2]"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#0c1229]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#f1f6fc]">
                     {isFlagged && (
-                      <ShieldAlert className="w-3.5 h-3.5 text-[#ae3443] shrink-0" aria-hidden="true" />
+                      <ShieldAlert className="w-3.5 h-3.5 text-[#fb7185] shrink-0" aria-hidden="true" />
                     )}
                     <span>Why not {displayName}?</span>
                   </span>
                   <span
                     className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${
                       isFlagged
-                        ? "bg-[#f8e3e5] text-[#ae3443]"
-                        : "bg-[#ecedf1] text-[#575e6e]"
+                        ? "bg-[#fb7185]/18 text-[#fda4af]"
+                        : "bg-white/10 text-[#a8bdd4]"
                     }`}
                   >
                     {isFlagged ? "Flagged for safety" : "Cost or fit"}
@@ -102,19 +102,19 @@ export default function ConflictsPanel({
                 </div>
 
                 {expandedView && (
-                  <div className="text-[11px] text-[#6b707c] tabular-nums">
+                  <div className="text-[11px] text-[#8fa3ba] tabular-nums">
                     {fmtTier(c.tier, { short: true })} · {fmtFollowers(c.followers)} followers · ~
                     {fmtInr(c.simulated_price_inr)} est.
                   </div>
                 )}
 
                 {reasonText && (
-                  <p className={`text-[11.5px] text-[#565b69] leading-relaxed ${expandedView ? "" : "line-clamp-2"}`}>
+                  <p className={`text-[11.5px] text-[#a8bdd4] leading-relaxed ${expandedView ? "" : "line-clamp-2"}`}>
                     {reasonText}
                   </p>
                 )}
 
-                <div className="text-[11px] font-medium text-[#2446c7]">
+                <div className="text-[11px] font-medium text-[#38bdf8]">
                   Click to ask helper for details →
                 </div>
               </button>
@@ -122,7 +122,7 @@ export default function ConflictsPanel({
           })}
         </div>
       ) : (
-        <p className="text-xs text-[#6b707c]">
+        <p className="text-xs text-[#6e839b]">
           We did not leave out any matching creators in this version.
         </p>
       )}
@@ -132,7 +132,7 @@ export default function ConflictsPanel({
           <button
             type="button"
             onClick={onViewAll}
-            className="text-xs font-medium text-[#2446c7] hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#38bdf8] hover:text-[#7dd3fc] hover:underline cursor-pointer"
           >
             See all {skipped.length} skipped creators →
           </button>

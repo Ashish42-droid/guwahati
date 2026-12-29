@@ -5,17 +5,17 @@ import { sanitizePlainText } from "../utils/format";
 function HelperMark() {
   return (
     <span
-      className="w-6 h-6 rounded-full shrink-0 bg-[#1a2448] border border-white/15 flex items-center justify-center mt-0.5"
+      className="w-6 h-6 rounded-full shrink-0 bg-[#0d1926] border border-[#38bdf8]/40 flex items-center justify-center mt-0.5"
       aria-hidden="true"
     >
       <svg width="13" height="13" viewBox="0 0 28 28" fill="none">
         <path
           d="M5.5 20.5C9.5 20.5 11 14 14 14C17 14 18 8.5 22.5 7.5"
-          stroke="#7b96ff"
+          stroke="#22d3ee"
           strokeWidth="3"
           strokeLinecap="round"
         />
-        <circle cx="22.5" cy="7.5" r="3" fill="#3dba7a" />
+        <circle cx="22.5" cy="7.5" r="3" fill="#f5b041" />
       </svg>
     </span>
   );
@@ -42,17 +42,18 @@ export default function CoPilotPanel({
 
   return (
     <aside
+      data-original-navy="true"
       aria-label="Ask for changes conversation"
-      className="xl:sticky xl:top-6 rounded-[20px] bg-[#0c1229] text-white border border-[#1c264a] shadow-[var(--shadow-float)] flex flex-col h-[520px] xl:h-[calc(100vh-3rem)] xl:max-h-[760px]"
+      className="xl:sticky xl:top-6 hud-corners rounded-[20px] bg-[#060c14]/94 backdrop-blur-xl text-white border border-[#38bdf8]/24 shadow-[var(--shadow-float)] flex flex-col h-[520px] xl:h-[calc(100vh-3rem)] xl:max-h-[760px]"
     >
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-white">
-          <MessageSquare className="w-4 h-4 text-[#7b96ff]" aria-hidden="true" />
+      <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-[#09121e]/75 rounded-t-[20px]">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#f1f6fc]">
+          <MessageSquare className="w-4 h-4 text-[#22d3ee]" aria-hidden="true" />
           <span>Ask for changes</span>
         </div>
-        <span className="text-[11px] text-slate-300">
-          {status === "approved" ? "Edits save new draft" : "Plain words"}
+        <span className="font-mono-code text-[10.5px] text-[#7dd3fc]/85">
+          {status === "approved" ? "edits → draft" : "plain words"}
         </span>
       </div>
 
@@ -75,8 +76,8 @@ export default function CoPilotPanel({
               <div
                 className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
                   isManager
-                    ? "bg-[#2446c7] text-white rounded-br-md shadow-sm"
-                    : "bg-white/10 border border-white/10 text-slate-100 rounded-bl-md"
+                    ? "bg-gradient-to-br from-[#0284c7] to-[#0ea5e9] text-white font-medium rounded-br-md shadow-[0_6px_18px_-8px_rgba(14,165,233,0.6)]"
+                    : "bg-white/6 border border-white/10 text-[#dce6f2] rounded-bl-md"
                 }`}
               >
                 {displayText}
@@ -86,8 +87,8 @@ export default function CoPilotPanel({
         })}
 
         {updating && (
-          <div className="flex items-center gap-2 text-xs text-slate-300 pl-8">
-            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#7b96ff]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs text-[#7dd3fc] pl-8">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
             <span>Updating your plan...</span>
           </div>
         )}
@@ -95,7 +96,7 @@ export default function CoPilotPanel({
       </div>
 
       {/* Quick Chips + Input */}
-      <div className="p-3.5 border-t border-white/10 space-y-2.5">
+      <div className="p-3.5 border-t border-white/10 space-y-2.5 bg-[#09121e]/55 rounded-b-[20px]">
         <div className="flex flex-wrap gap-1.5">
           {quickPushbacks.map((q) => (
             <button
@@ -103,7 +104,7 @@ export default function CoPilotPanel({
               type="button"
               disabled={updating}
               onClick={() => onSendPushback(q)}
-              className="text-[11px] px-2.5 py-1 rounded-full bg-white/8 hover:bg-white/16 border border-white/12 text-slate-200 hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+              className="text-[11px] px-2.5 py-1 rounded-full bg-white/6 hover:bg-[#38bdf8]/16 border border-white/12 hover:border-[#38bdf8]/40 text-[#cfe3f2] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
             >
               {q}
             </button>
@@ -115,7 +116,7 @@ export default function CoPilotPanel({
             e.preventDefault();
             onSendPushback();
           }}
-          className="flex items-center gap-2 bg-white/8 border border-white/15 rounded-2xl pl-3.5 pr-1.5 py-1.5 focus-within:border-[#6684ff] transition-colors"
+          className="flex items-center gap-2 bg-[#04080e] border border-white/14 rounded-2xl pl-3.5 pr-1.5 py-1.5 focus-within:border-[#38bdf8]/65 transition-colors"
         >
           <label htmlFor="copilot-pushback-input" className="sr-only">
             Ask for changes or ask about a creator
@@ -126,7 +127,7 @@ export default function CoPilotPanel({
             value={pushbackInput}
             onChange={(e) => onChangePushback(e.target.value)}
             placeholder={`e.g. "${activeBudgetLabel}, tutorials only"`}
-            className="flex-1 min-w-0 bg-transparent text-[12.5px] text-white placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[12.5px] text-[#f1f6fc] placeholder:text-[#6e839b] focus:outline-none"
           />
           <button
             type="submit"

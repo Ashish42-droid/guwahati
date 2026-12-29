@@ -373,7 +373,7 @@ export default function App() {
   const accuracyPct = validation?.check_3_confidence_calibration?.actual_coverage_pct;
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row arch-grid text-[#1d2130]">
+    <div className="min-h-screen flex flex-col lg:flex-row arch-grid text-[#dce6f2]">
       <Sidebar
         view={view}
         onSwitchView={switchView}
@@ -405,7 +405,7 @@ export default function App() {
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-2xl bg-[#f8e3e5] border border-[#ae3443]/30 px-4 py-3 text-xs text-[#ae3443] flex items-center justify-between gap-2 shadow-[var(--shadow-pop)]"
+            className="mb-5 rounded-2xl bg-[#fb7185]/14 border border-[#fb7185]/35 px-4 py-3 text-xs text-[#fda4af] flex items-center justify-between gap-2 shadow-[var(--shadow-pop)]"
           >
             <div className="flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -415,7 +415,7 @@ export default function App() {
               type="button"
               onClick={() => setError("")}
               aria-label="Close message"
-              className="p-1 rounded-md hover:bg-[#ae3443]/15 cursor-pointer"
+              className="p-1 rounded-md hover:bg-[#fb7185]/20 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -437,16 +437,16 @@ export default function App() {
         ) : bootLoading && !activeCampaign ? (
           <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 animate-pulse" aria-busy="true" aria-label="Loading your plans">
             <div className="space-y-4">
-              <div className="h-10 w-80 rounded-xl bg-[#e5e4dc]" />
+              <div className="h-10 w-80 rounded-xl bg-white/10" />
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {[0, 1, 2, 3].map((k) => (
-                  <div key={k} className="paper-card h-28 bg-[#eeede6]/70" />
+                  <div key={k} className="paper-card h-28 bg-white/6" />
                 ))}
               </div>
-              <div className="paper-card h-24 bg-[#eeede6]/70" />
-              <div className="paper-card h-28 bg-[#eeede6]/70" />
+              <div className="paper-card h-24 bg-white/6" />
+              <div className="paper-card h-28 bg-white/6" />
             </div>
-            <div className="hidden xl:block rounded-[20px] h-[540px] bg-[#0c1229]/15" />
+            <div className="hidden xl:block rounded-[20px] h-[540px] bg-white/6 border border-white/10" />
           </div>
         ) : !activeCampaign ? (
           <GoalComposer
@@ -466,14 +466,14 @@ export default function App() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="font-display text-2xl sm:text-[30px] leading-tight text-[#0c1229]">
+                      <h1 className="font-display font-semibold text-2xl sm:text-[30px] leading-tight text-[#f1f6fc]">
                         {fmtCampaignTitle(activeCampaign.title)}
                       </h1>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                           activeCampaign.status === "approved"
-                            ? "bg-[#e4f1e8] text-[#1f7548]"
-                            : "bg-[#f7ecda] text-[#94570a]"
+                            ? "bg-[#34d399]/14 border-[#34d399]/30 text-[#34d399]"
+                            : "bg-[#f5b041]/14 border-[#f5b041]/30 text-[#fcd34d]"
                         }`}
                       >
                         {activeCampaign.status === "approved" ? "Approved" : "Draft"}
@@ -484,19 +484,19 @@ export default function App() {
                       {displayedPlan?.parsed_goal?.inferred_topics?.map((t) => (
                         <span
                           key={t}
-                          className="px-2.5 py-0.5 rounded-full bg-white border border-[#e3e1d9] text-[#565b69]"
+                          className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/12 text-[#a8bdd4]"
                         >
                           {fmtTopic(t)}
                         </span>
                       ))}
                       {displayedPlan?.parsed_goal?.preferred_format &&
                         displayedPlan.parsed_goal.preferred_format !== "general" && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#e9edfb] text-[#2446c7] font-medium">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#38bdf8]/14 border border-[#38bdf8]/28 text-[#7dd3fc] font-medium">
                             Focus: {displayedPlan.parsed_goal.preferred_format}
                           </span>
                         )}
                       {lastUpdatedText && (
-                        <span className="inline-flex items-center gap-1 text-[#6b707c] pl-1">
+                        <span className="inline-flex items-center gap-1 text-[#6e839b] pl-1">
                           <Clock className="w-3 h-3" aria-hidden="true" />
                           <span>Updated {lastUpdatedText}</span>
                         </span>
@@ -510,7 +510,7 @@ export default function App() {
                       <div
                         role="group"
                         aria-label="Plan versions"
-                        className="flex gap-1 bg-white border border-[#e3e1d9] rounded-xl p-1 text-[11px] shadow-[var(--shadow-pop)]"
+                        className="flex gap-1 bg-[#0a121d] border border-white/12 rounded-xl p-1 text-[11px] shadow-[var(--shadow-pop)]"
                       >
                         {activeCampaign.revisions.map((rev, i) => {
                           const isLast = i === activeCampaign.revisions.length - 1;
@@ -523,8 +523,8 @@ export default function App() {
                               onClick={() => setSelectedRevisionIdx(isLast ? null : i)}
                               className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                                 active
-                                  ? "bg-[#2446c7] text-white"
-                                  : "text-[#565b69] hover:text-[#0c1229]"
+                                  ? "bg-[#38bdf8] text-[#04121d] font-semibold"
+                                  : "text-[#93a7be] hover:text-[#f1f6fc]"
                               }`}
                             >
                               v{rev.version}
@@ -549,7 +549,7 @@ export default function App() {
                         disabled={approving}
                         aria-busy={approving}
                         onClick={handleApprove}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1f7548] hover:bg-[#19613b] disabled:opacity-50 text-white text-xs font-medium shadow-[var(--shadow-pop)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-gradient-to-r from-[#059669] to-[#34d399] hover:brightness-110 disabled:opacity-50 text-[#031c14] text-xs font-semibold shadow-[0_8px_22px_-8px_rgba(52,211,153,0.6)] transition-all cursor-pointer"
                       >
                         {approving ? (
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -562,11 +562,11 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Underline Sub-Navigation Tabs matching reference image */}
+                {/* Underline Sub-Navigation Tabs */}
                 <div
                   role="tablist"
                   aria-label="Plan sections"
-                  className="flex items-center gap-5 border-b border-[#e3e1d9] overflow-x-auto no-scrollbar pt-1"
+                  className="flex items-center gap-5 border-b border-white/10 overflow-x-auto no-scrollbar pt-1"
                 >
                   {subTabs.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -579,14 +579,14 @@ export default function App() {
                         onClick={() => setActiveTab(tab.id)}
                         className={`relative pb-2.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                           isActive
-                            ? "text-[#2446c7]"
-                            : "text-[#565b69] hover:text-[#0c1229]"
+                            ? "text-[#38bdf8]"
+                            : "text-[#8fa3ba] hover:text-[#f1f6fc]"
                         }`}
                       >
                         {tab.label}
                         {isActive && (
                           <span
-                            className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#2446c7]"
+                            className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#22d3ee] shadow-[0_0_10px_rgba(34,211,238,0.85)]"
                             aria-hidden="true"
                           />
                         )}
@@ -598,25 +598,25 @@ export default function App() {
 
               {/* Clarifying Banner */}
               {displayedPlan?.parsed_goal?.clarifying_question && (
-                <div className="rounded-2xl bg-[#f7ecda] border border-[#94570a]/20 px-4 py-3 text-xs text-[#94570a] font-medium">
+                <div className="rounded-2xl bg-[#f5b041]/12 border border-[#f5b041]/28 px-4 py-3 text-xs text-[#fde68a] font-medium">
                   {displayedPlan.parsed_goal.clarifying_question}
                 </div>
               )}
 
-              {/* One calm assumption strip instead of repeating disclaimers everywhere */}
+              {/* Assumption strip */}
               {!dismissedNotice && (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-white/80 border border-[#e3e1d9] px-3.5 py-2 text-[11.5px] text-[#565b69]">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0c1521]/75 border border-[#38bdf8]/18 px-3.5 py-2 text-[11.5px] text-[#93a7be]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Info className="w-3.5 h-3.5 text-[#2446c7] shrink-0" aria-hidden="true" />
+                    <Info className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" aria-hidden="true" />
                     <span>
-                      Prices shown are <strong>rough estimates</strong> based on follower size — always confirm real quotes before booking. Example names protect creator privacy.
+                      Prices shown are <strong className="text-[#dce6f2]">rough estimates</strong> based on follower size — always confirm real quotes before booking. Example names protect creator privacy.
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDismissedNotice(true)}
                     aria-label="Hide note"
-                    className="p-1 rounded-md text-[#6b707c] hover:text-[#0c1229] hover:bg-[#f7f6f1] cursor-pointer shrink-0"
+                    className="p-1 rounded-md text-[#6e839b] hover:text-[#f1f6fc] hover:bg-white/6 cursor-pointer shrink-0"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -626,20 +626,18 @@ export default function App() {
               {/* TAB: PLAN OVERVIEW */}
               {activeTab === "overview" && (
                 <div className="space-y-4">
-                  {/* 4 Crisp KPI Cards matching reference image */}
                   {summary && (
                     <div
                       className="grid grid-cols-2 lg:grid-cols-4 gap-3 anim-plan-in"
                       style={{ "--stagger": 1 }}
                     >
-                      {/* KPI 1: Estimated spend */}
                       <div className="paper-card p-4 space-y-1.5">
-                        <div className="text-[11.5px] text-[#6b707c]">Estimated spend</div>
-                        <div className="text-[22px] leading-tight font-bold text-[#0c1229] tabular-nums">
+                        <div className="text-[11.5px] text-[#8fa3ba]">Estimated spend</div>
+                        <div className="text-[22px] leading-tight font-bold text-[#f1f6fc] tabular-nums">
                           {fmtInr(summary.allocated_inr)}
                         </div>
                         <div className="flex items-center gap-1.5 text-[11px] tabular-nums">
-                          <span className="px-2 py-0.5 rounded-full bg-[#f7f6f1] text-[#565b69] font-medium">
+                          <span className="px-2 py-0.5 rounded-full bg-white/8 text-[#a8bdd4] font-medium">
                             {summary.remaining_inr > 0
                               ? `${leftPct}% left over`
                               : "Full budget used"}
@@ -647,13 +645,12 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* KPI 2: Creators */}
                       <div className="paper-card p-4 space-y-1.5">
-                        <div className="text-[11.5px] text-[#6b707c]">Creators picked</div>
-                        <div className="flex items-center gap-1.5 text-[15px] font-bold text-[#0c1229] pt-1">
+                        <div className="text-[11.5px] text-[#8fa3ba]">Creators picked</div>
+                        <div className="flex items-center gap-1.5 text-[15px] font-bold text-[#f1f6fc] pt-1">
                           <CheckCircle2
                             className={`w-4 h-4 shrink-0 ${
-                              summary.creators_backed > 0 ? "text-[#1f7548]" : "text-[#94570a]"
+                              summary.creators_backed > 0 ? "text-[#34d399]" : "text-[#f5b041]"
                             }`}
                             aria-hidden="true"
                           />
@@ -665,9 +662,9 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setActiveTab("risks")}
-                          className="inline-flex items-center gap-1 text-[11px] text-[#565b69] hover:text-[#2446c7] cursor-pointer tabular-nums"
+                          className="inline-flex items-center gap-1 text-[11px] text-[#8fa3ba] hover:text-[#38bdf8] cursor-pointer tabular-nums"
                         >
-                          <ShieldAlert className="w-3 h-3 text-[#6b707c]" aria-hidden="true" />
+                          <ShieldAlert className="w-3 h-3 text-[#6e839b]" aria-hidden="true" />
                           <span>
                             {flaggedCount > 0
                               ? `${flaggedCount} flagged skipped`
@@ -676,11 +673,10 @@ export default function App() {
                         </button>
                       </div>
 
-                      {/* KPI 3: Typical views + mini real distribution bars */}
                       <div className="paper-card p-4 space-y-1.5">
-                        <div className="text-[11.5px] text-[#6b707c]">Typical views (7 days)</div>
+                        <div className="text-[11.5px] text-[#8fa3ba]">Typical views (7 days)</div>
                         <div className="flex items-end justify-between gap-2">
-                          <span className="text-[22px] leading-tight font-bold text-[#0c1229] tabular-nums">
+                          <span className="text-[22px] leading-tight font-bold text-[#38bdf8] tabular-nums">
                             {fmtViews(summary.expected_views_median)}
                           </span>
                           {recommendations.length > 0 && (
@@ -698,7 +694,7 @@ export default function App() {
                                 return (
                                   <span
                                     key={r.creator_id}
-                                    className={`w-1.5 rounded-xs ${pal.bg} opacity-80`}
+                                    className={`w-1.5 rounded-xs ${pal.bg} opacity-90`}
                                     style={{ height: `${hPct}%` }}
                                   />
                                 );
@@ -706,25 +702,24 @@ export default function App() {
                             </div>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#565b69] tabular-nums">
+                        <div className="text-[11px] text-[#8fa3ba] tabular-nums">
                           {overallCpm ? `~${fmtInr(overallCpm)} per 1k views est.` : "All posts combined"}
                         </div>
                       </div>
 
-                      {/* KPI 4: Likely range + mini range visual */}
                       <div className="paper-card p-4 space-y-2">
-                        <div className="text-[11.5px] text-[#6b707c]">Likely range (total)</div>
-                        <div className="text-[17px] leading-tight font-bold text-[#0c1229] tabular-nums pt-0.5">
+                        <div className="text-[11.5px] text-[#8fa3ba]">Likely range (total)</div>
+                        <div className="text-[17px] leading-tight font-bold text-[#f1f6fc] tabular-nums pt-0.5">
                           {fmtViews(summary.expected_views_low)} to{" "}
                           {fmtViews(summary.expected_views_high)}
                         </div>
-                        <div className="relative h-1.5 w-full rounded-full bg-[#e5e4dc]" aria-hidden="true">
+                        <div className="relative h-1.5 w-full rounded-full bg-white/10" aria-hidden="true">
                           <div
-                            className="absolute inset-y-0 rounded-full bg-[#2446c7]/40"
+                            className="absolute inset-y-0 rounded-full bg-[#38bdf8]/45"
                             style={{ left: `${rangeBarPos.left}%`, width: `${rangeBarPos.width}%` }}
                           />
                           <span
-                            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#2446c7] border border-white"
+                            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#22d3ee] border border-[#071019] shadow-[0_0_8px_rgba(34,211,238,0.8)]"
                             style={{ left: `${rangeBarPos.mid}%` }}
                           />
                         </div>
@@ -732,7 +727,6 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Interactive Budget Allocation */}
                   <BudgetBar
                     recommendations={recommendations}
                     budgetInr={summary?.budget_inr || 0}
@@ -743,19 +737,18 @@ export default function App() {
                     onSelectCreator={focusCreatorCard}
                   />
 
-                  {/* Creator Cards or Friendly Low-Budget Empty State */}
                   <section aria-label="Your creator list" className="space-y-3">
                     {recommendations.length === 0 ? (
-                      <div className="rounded-[18px] bg-[#f7ecda]/70 border border-[#94570a]/25 p-5 space-y-3">
+                      <div className="rounded-[18px] bg-[#f5b041]/10 border border-[#f5b041]/28 p-5 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h2 className="text-sm font-semibold text-[#0c1229]">
+                          <h2 className="text-sm font-semibold text-[#f1f6fc]">
                             No checked creators fit inside {fmtInr(summary?.budget_inr || 0)}
                           </h2>
-                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f7ecda] text-[#94570a]">
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f5b041]/20 text-[#fcd34d]">
                             Budget too low
                           </span>
                         </div>
-                        <p className="text-xs text-[#565b69] leading-relaxed">
+                        <p className="text-xs text-[#fde68a]/85 leading-relaxed">
                           {summary?.empty_state_message ||
                             `Your budget of ${fmtInr(summary?.budget_inr || 0)} is lower than the smallest estimated creator price for this plan.`}
                         </p>
@@ -876,12 +869,12 @@ export default function App() {
                 </div>
               )}
 
-              <footer className="text-[11px] text-[#6b707c] flex flex-wrap justify-between gap-2 px-1 pt-1">
+              <footer className="text-[11px] text-[#6e839b] flex flex-wrap justify-between gap-2 px-1 pt-1">
                 <span>Estimates use real short-form video creator data (anonymized).</span>
                 <button
                   type="button"
                   onClick={() => switchView("validation")}
-                  className="text-[#2446c7] hover:underline font-medium cursor-pointer"
+                  className="text-[#38bdf8] hover:text-[#7dd3fc] hover:underline font-medium cursor-pointer"
                 >
                   See how accurate this is →
                 </button>

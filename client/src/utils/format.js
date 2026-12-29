@@ -4,14 +4,14 @@
  */
 
 export const ALLOC_PALETTE = [
-  { bg: "bg-[#2446c7]", hex: "#2446c7", text: "text-[#2446c7]", softBg: "bg-[#e9edfb]", softText: "text-[#1b379f]" },
-  { bg: "bg-[#1f7548]", hex: "#1f7548", text: "text-[#1f7548]", softBg: "bg-[#e4f1e8]", softText: "text-[#175936]" },
-  { bg: "bg-[#0e7490]", hex: "#0e7490", text: "text-[#0e7490]", softBg: "bg-[#e0f2f7]", softText: "text-[#0b5569]" },
-  { bg: "bg-[#b45309]", hex: "#b45309", text: "text-[#b45309]", softBg: "bg-[#f7ecda]", softText: "text-[#94570a]" },
-  { bg: "bg-[#6d28d9]", hex: "#6d28d9", text: "text-[#6d28d9]", softBg: "bg-[#f0e9fc]", softText: "text-[#541eb0]" },
-  { bg: "bg-[#be185d]", hex: "#be185d", text: "text-[#be185d]", softBg: "bg-[#fce7f0]", softText: "text-[#9d124c]" },
-  { bg: "bg-[#0f766e]", hex: "#0f766e", text: "text-[#0f766e]", softBg: "bg-[#e2f3f1]", softText: "text-[#0b5852]" },
-  { bg: "bg-[#475569]", hex: "#475569", text: "text-[#475569]", softBg: "bg-[#ecedf1]", softText: "text-[#334155]" },
+  { bg: "bg-[#22d3ee]", hex: "#22d3ee", text: "text-[#67e8f9]", softBg: "bg-[#22d3ee]/16", softText: "text-[#67e8f9]" },
+  { bg: "bg-[#34d399]", hex: "#34d399", text: "text-[#6ee7b7]", softBg: "bg-[#34d399]/16", softText: "text-[#6ee7b7]" },
+  { bg: "bg-[#38bdf8]", hex: "#38bdf8", text: "text-[#7dd3fc]", softBg: "bg-[#38bdf8]/16", softText: "text-[#7dd3fc]" },
+  { bg: "bg-[#f5b041]", hex: "#f5b041", text: "text-[#fcd34d]", softBg: "bg-[#f5b041]/16", softText: "text-[#fcd34d]" },
+  { bg: "bg-[#a78bfa]", hex: "#a78bfa", text: "text-[#c4b5fd]", softBg: "bg-[#a78bfa]/16", softText: "text-[#c4b5fd]" },
+  { bg: "bg-[#fb7185]", hex: "#fb7185", text: "text-[#fda4af]", softBg: "bg-[#fb7185]/16", softText: "text-[#fda4af]" },
+  { bg: "bg-[#2dd4bf]", hex: "#2dd4bf", text: "text-[#5eead4]", softBg: "bg-[#2dd4bf]/16", softText: "text-[#5eead4]" },
+  { bg: "bg-[#94a3b8]", hex: "#94a3b8", text: "text-[#cbd5e1]", softBg: "bg-[#94a3b8]/16", softText: "text-[#cbd5e1]" },
 ];
 
 const TOPIC_LABELS = {
