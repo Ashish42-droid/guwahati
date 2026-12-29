@@ -300,25 +300,52 @@ export default function ValidationView({
 
           <div className="space-y-3 text-xs">
             {[
-              { label: "Our planner", val: c1.model_log_mae, note: "Lowest error", main: true },
-              { label: "Looking at the last 3 posts only", val: c2.recent_avg_log_mae, note: `Our planner is ${improvementVsRecent}% closer`, main: false },
+              {
+                label: "Our planner",
+                val: c1.model_log_mae,
+                note: `Lowest error · ${c1.model_log_mae} Log-MAE`,
+                barClass: "bg-gradient-to-r from-[#0ea5e9] to-[#22d3ee]",
+                main: true,
+              },
+              {
+                label: "Looking at the last 3 posts only",
+                val: c2.recent_avg_log_mae,
+                note: `Our planner is ${improvementVsRecent}% closer`,
+                barClass: "bg-[#6e839b]/60",
+                main: false,
+              },
               ...(hasZeroShotLlm
                 ? [
                     {
-                      label: "Asking a general AI to guess",
+                      label: `Zero-Shot LLM Baseline (${c2.zero_shot_llm_model || "gemini-3.5-flash-lite"})`,
                       val: c2.zero_shot_llm_log_mae,
                       note:
                         improvementVsAi && improvementVsAi > 0
-                          ? `Our planner is ${improvementVsAi}% closer`
-                          : "Tested on 150 posts",
+                          ? `Our planner is ${improvementVsAi}% closer (n=${c2.zero_shot_llm_sample_n || 150})`
+                          : `${c2.zero_shot_llm_log_mae} Log-MAE (n=${c2.zero_shot_llm_sample_n || 150})`,
+                      subnote:
+                        typeof c2.zero_shot_llm_sample_model_log_mae === "number"
+                          ? `Same ${c2.zero_shot_llm_sample_n || 150}-post sample: ${c2.zero_shot_llm_log_mae} vs ${c2.zero_shot_llm_sample_model_log_mae} Log-MAE` +
+                            (typeof c2.zero_shot_llm_median_abs_err === "number" &&
+                            typeof c2.zero_shot_llm_sample_model_mdae === "number"
+                              ? ` · ${c2.zero_shot_llm_median_abs_err.toLocaleString("en-IN")} vs ${c2.zero_shot_llm_sample_model_mdae.toLocaleString("en-IN")} Median AE`
+                              : "")
+                          : null,
+                      barClass: "bg-[#f5b041]/80",
                       main: false,
                     },
                   ]
                 : []),
-              { label: "Guessing from follower count only", val: c2.llm_heuristic_log_mae, note: `Our planner is ${improvementVsFollowers}% closer`, main: false },
+              {
+                label: "Guessing from follower count only",
+                val: c2.llm_heuristic_log_mae,
+                note: `Our planner is ${improvementVsFollowers}% closer`,
+                barClass: "bg-[#6e839b]/60",
+                main: false,
+              },
             ].map((row) => (
               <div key={row.label} className="space-y-1">
-                <div className="flex justify-between gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                   <span className={row.main ? "text-[#38bdf8] font-semibold" : "text-[#a8bdd4]"}>
                     {row.label}
                   </span>
@@ -326,14 +353,13 @@ export default function ValidationView({
                 </div>
                 <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${
-                      row.main
-                        ? "bg-gradient-to-r from-[#0ea5e9] to-[#22d3ee]"
-                        : "bg-[#6e839b]/60"
-                    }`}
+                    className={`h-full rounded-full ${row.barClass}`}
                     style={{ width: `${Math.round((row.val / maxLogMae) * 100)}%` }}
                   />
                 </div>
+                {row.subnote && (
+                  <div className="text-[10.5px] text-[#6e839b] tabular-nums">{row.subnote}</div>
+                )}
               </div>
             ))}
           </div>
@@ -466,7 +492,9 @@ export default function ValidationView({
                 <Sparkles className="w-3.5 h-3.5 text-[#38bdf8]" aria-hidden="true" />
                 <span>
                   {hasZeroShotLlm
-                    ? "Zero-shot AI baseline comparison cached."
+                    ? c2.zero_shot_llm_source === "readme_benchmark"
+                      ? `Zero-shot AI baseline benchmark loaded (${c2.zero_shot_llm_model || "gemini-3.5-flash-lite"}, n=${c2.zero_shot_llm_sample_n || 150}).`
+                      : "Zero-shot AI baseline comparison cached."
                     : "Run optional zero-shot AI baseline test (150 held-out posts)."}
                 </span>
               </div>

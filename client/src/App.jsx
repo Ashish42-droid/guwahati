@@ -3,8 +3,10 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Copy,
   Download,
   Info,
+  Lock,
   RefreshCw,
   ShieldAlert,
   X,
@@ -193,16 +195,20 @@ export default function App() {
     if (view === "validation") loadValidation();
   }, [view]);
 
-  async function handleCreateCampaign(customGoal) {
+  async function handleCreateCampaign(customGoal, customBudget = null) {
     const goal = (customGoal ?? goalInput).trim();
     if (!goal || creating) return;
     setCreating(true);
     setError("");
     try {
+      const payload = { goal };
+      if (typeof customBudget === "number" && customBudget > 0) {
+        payload.budget_inr = customBudget;
+      }
       const res = await fetch("/api/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goal }),
+        body: JSON.stringify(payload),
       });
       const data = await safeJson(res);
       if (!res.ok || !data) {
@@ -228,7 +234,7 @@ export default function App() {
 
   async function handlePushback(customMsg) {
     const msg = (customMsg ?? pushbackInput).trim();
-    if (!msg || !activeCampaign || updating) return;
+    if (!msg || !activeCampaign || updating || activeCampaign.status === "approved") return;
     setUpdating(true);
     setError("");
     try {
@@ -253,7 +259,15 @@ export default function App() {
   }
 
   async function handleApprove() {
-    if (!activeCampaign || approving) return;
+    if (!activeCampaign || approving || activeCampaign.status === "approved") return;
+    const backed =
+      activeCampaign.current_plan?.summary?.creators_backed ??
+      activeCampaign.current_plan?.recommendations?.length ??
+      0;
+    if (backed === 0) {
+      setError("Add or afford at least 1 creator before approving or exporting.");
+      return;
+    }
     setApproving(true);
     setError("");
     try {
@@ -325,6 +339,11 @@ export default function App() {
 
   const summary = displayedPlan?.summary;
   const recommendations = displayedPlan?.recommendations || [];
+  const isApproved = activeCampaign?.status === "approved";
+  const isEmptyPlan = summary
+    ? summary.creators_backed === 0
+    : recommendations.length === 0;
+  const emptyPlanTooltip = "Add or afford at least 1 creator before approving or exporting";
   const skipped = displayedPlan?.trade_offs_and_skipped || [];
   const flaggedCount = skipped.filter((s) => s.audit_status === "flagged").length;
   const targetSubtopics = displayedPlan?.parsed_goal?.inferred_subtopics || [];
@@ -467,16 +486,20 @@ export default function App() {
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h1 className="font-display font-semibold text-2xl sm:text-[30px] leading-tight text-[#f1f6fc]">
-                        {fmtCampaignTitle(activeCampaign.title)}
+                        {fmtCampaignTitle(
+                          activeCampaign.title,
+                          summary?.budget_inr ?? activeCampaign.budget_inr
+                        )}
                       </h1>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          activeCampaign.status === "approved"
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                          isApproved
                             ? "bg-[#34d399]/14 border-[#34d399]/30 text-[#34d399]"
                             : "bg-[#f5b041]/14 border-[#f5b041]/30 text-[#fcd34d]"
                         }`}
                       >
-                        {activeCampaign.status === "approved" ? "Approved" : "Draft"}
+                        {isApproved && <Lock className="w-3 h-3" aria-hidden="true" />}
+                        <span>{isApproved ? "Plan Approved & Locked" : "Draft"}</span>
                       </span>
                     </div>
 
@@ -534,30 +557,62 @@ export default function App() {
                       </div>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => exportPlanCsv(displayedPlan, activeCampaign.title)}
-                      className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-medium cursor-pointer"
+                    <span
+                      title={isEmptyPlan ? emptyPlanTooltip : undefined}
+                      className={isEmptyPlan ? "inline-flex cursor-not-allowed" : "inline-flex"}
                     >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Download CSV</span>
-                    </button>
-
-                    {activeCampaign.status !== "approved" && (
                       <button
                         type="button"
-                        disabled={approving}
-                        aria-busy={approving}
-                        onClick={handleApprove}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-gradient-to-r from-[#059669] to-[#34d399] hover:brightness-110 disabled:opacity-50 text-[#031c14] text-xs font-semibold shadow-[0_8px_22px_-8px_rgba(52,211,153,0.6)] transition-all cursor-pointer"
+                        disabled={isEmptyPlan}
+                        title={isEmptyPlan ? emptyPlanTooltip : "Download creator plan as CSV"}
+                        onClick={() => {
+                          if (!isEmptyPlan) exportPlanCsv(displayedPlan, activeCampaign.title);
+                        }}
+                        className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
-                        {approving ? (
+                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Download CSV</span>
+                      </button>
+                    </span>
+
+                    {isApproved ? (
+                      <button
+                        type="button"
+                        disabled={creating}
+                        title="Create a new editable draft from this plan"
+                        onClick={() =>
+                          handleCreateCampaign(activeCampaign.goal_text, activeCampaign.budget_inr)
+                        }
+                        className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        {creating ? (
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                         ) : (
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                         )}
-                        <span>{approving ? "Approving..." : "Approve this plan"}</span>
+                        <span>{creating ? "Creating draft..." : "Duplicate as new draft"}</span>
                       </button>
+                    ) : (
+                      <span
+                        title={isEmptyPlan ? emptyPlanTooltip : undefined}
+                        className={isEmptyPlan ? "inline-flex cursor-not-allowed" : "inline-flex"}
+                      >
+                        <button
+                          type="button"
+                          disabled={approving || isEmptyPlan}
+                          aria-busy={approving}
+                          title={isEmptyPlan ? emptyPlanTooltip : "Approve and lock this plan"}
+                          onClick={handleApprove}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-gradient-to-r from-[#059669] to-[#34d399] hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:brightness-100 text-[#031c14] text-xs font-semibold shadow-[0_8px_22px_-8px_rgba(52,211,153,0.6)] transition-all cursor-pointer"
+                        >
+                          {approving ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                          <span>{approving ? "Approving..." : "Approve this plan"}</span>
+                        </button>
+                      </span>
                     )}
                   </div>
                 </div>
@@ -755,7 +810,7 @@ export default function App() {
                         <div className="flex flex-wrap gap-2 pt-1">
                           <button
                             type="button"
-                            disabled={updating}
+                            disabled={updating || isApproved}
                             onClick={() =>
                               handlePushback(
                                 `Set budget to ₹${Math.max(
@@ -764,7 +819,7 @@ export default function App() {
                                 ).toLocaleString("en-IN")}`
                               )
                             }
-                            className="btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-50"
+                            className="btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             Try a{" "}
                             {fmtInr(Math.max(15_000, summary?.min_eligible_price_inr || 25_000))}{" "}
@@ -772,9 +827,9 @@ export default function App() {
                           </button>
                           <button
                             type="button"
-                            disabled={updating}
+                            disabled={updating || isApproved}
                             onClick={() => handlePushback("Include all tiers")}
-                            className="btn-secondary px-3.5 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-50"
+                            className="btn-secondary px-3.5 py-1.5 rounded-[10px] text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             Include all creator sizes
                           </button>
@@ -793,6 +848,7 @@ export default function App() {
                           isExpanded={expandedCreator === c.creator_id}
                           isHighlighted={highlightedCreator === c.creator_id}
                           updating={updating}
+                          locked={isApproved}
                           onToggleExpand={(id) =>
                             setExpandedCreator((prev) => (prev === id ? null : id))
                           }
@@ -813,6 +869,7 @@ export default function App() {
                     onAskWhyNot={(name) => handlePushback(`Why not ${name}?`)}
                     onViewAll={() => setActiveTab("risks")}
                     updating={updating}
+                    locked={isApproved}
                   />
                 </div>
               )}
@@ -834,6 +891,7 @@ export default function App() {
                         isExpanded={expandedCreator === null ? idx === 0 : expandedCreator === c.creator_id}
                         isHighlighted={highlightedCreator === c.creator_id}
                         updating={updating}
+                        locked={isApproved}
                         onToggleExpand={(id) =>
                           setExpandedCreator((prev) =>
                             (prev === null && idx === 0) || prev === id ? "" : id
@@ -863,6 +921,7 @@ export default function App() {
                     onToggleRisks={() => {}}
                     onAskWhyNot={(name) => handlePushback(`Why not ${name}?`)}
                     updating={updating}
+                    locked={isApproved}
                     expandedView={true}
                   />
                   <OutreachChecklistCard plan={displayedPlan} title={activeCampaign.title} />

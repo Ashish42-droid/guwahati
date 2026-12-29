@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Send, RefreshCw, MessageSquare } from "lucide-react";
+import { Lock, Send, RefreshCw, MessageSquare } from "lucide-react";
 import { sanitizePlainText } from "../utils/format";
 
 function HelperMark() {
@@ -31,6 +31,7 @@ export default function CoPilotPanel({
   status,
   activeBudgetLabel = "₹6 lakh",
 }) {
+  const isLocked = status === "approved";
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -52,8 +53,15 @@ export default function CoPilotPanel({
           <MessageSquare className="w-4 h-4 text-[#22d3ee]" aria-hidden="true" />
           <span>Ask for changes</span>
         </div>
-        <span className="font-mono-code text-[10.5px] text-[#7dd3fc]/85">
-          {status === "approved" ? "edits → draft" : "plain words"}
+        <span className="font-mono-code text-[10.5px] text-[#7dd3fc]/85 inline-flex items-center gap-1">
+          {isLocked ? (
+            <>
+              <Lock className="w-3 h-3 text-[#34d399]" aria-hidden="true" />
+              <span className="text-[#34d399]">locked</span>
+            </>
+          ) : (
+            "plain words"
+          )}
         </span>
       </div>
 
@@ -97,14 +105,22 @@ export default function CoPilotPanel({
 
       {/* Quick Chips + Input */}
       <div className="p-3.5 border-t border-white/10 space-y-2.5 bg-[#09121e]/55 rounded-b-[20px]">
+        {isLocked && (
+          <div className="flex items-center gap-2 rounded-xl bg-[#34d399]/10 border border-[#34d399]/24 px-3 py-2 text-[11px] text-[#6ee7b7]">
+            <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Plan Approved &amp; Locked — duplicate as a new draft to edit.</span>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-1.5">
           {quickPushbacks.map((q) => (
             <button
               key={q}
               type="button"
-              disabled={updating}
+              disabled={updating || isLocked}
+              title={isLocked ? "Plan Approved & Locked" : undefined}
               onClick={() => onSendPushback(q)}
-              className="text-[11px] px-2.5 py-1 rounded-full bg-white/6 hover:bg-[#38bdf8]/16 border border-white/12 hover:border-[#38bdf8]/40 text-[#cfe3f2] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+              className="text-[11px] px-2.5 py-1 rounded-full bg-white/6 hover:bg-[#38bdf8]/16 border border-white/12 hover:border-[#38bdf8]/40 text-[#cfe3f2] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/6 disabled:hover:border-white/12 disabled:hover:text-[#cfe3f2] transition-colors cursor-pointer"
             >
               {q}
             </button>
@@ -114,9 +130,12 @@ export default function CoPilotPanel({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (isLocked || updating || !pushbackInput.trim()) return;
             onSendPushback();
           }}
-          className="flex items-center gap-2 bg-[#04080e] border border-white/14 rounded-2xl pl-3.5 pr-1.5 py-1.5 focus-within:border-[#38bdf8]/65 transition-colors"
+          className={`flex items-center gap-2 bg-[#04080e] border border-white/14 rounded-2xl pl-3.5 pr-1.5 py-1.5 transition-colors ${
+            isLocked ? "opacity-60 cursor-not-allowed" : "focus-within:border-[#38bdf8]/65"
+          }`}
         >
           <label htmlFor="copilot-pushback-input" className="sr-only">
             Ask for changes or ask about a creator
@@ -125,16 +144,22 @@ export default function CoPilotPanel({
             id="copilot-pushback-input"
             type="text"
             value={pushbackInput}
+            disabled={updating || isLocked}
             onChange={(e) => onChangePushback(e.target.value)}
-            placeholder={`e.g. "${activeBudgetLabel}, tutorials only"`}
-            className="flex-1 min-w-0 bg-transparent text-[12.5px] text-[#f1f6fc] placeholder:text-[#6e839b] focus:outline-none"
+            placeholder={
+              isLocked
+                ? "Plan approved & locked"
+                : `e.g. "${activeBudgetLabel}, tutorials only"`
+            }
+            className="flex-1 min-w-0 bg-transparent text-[12.5px] text-[#f1f6fc] placeholder:text-[#6e839b] focus:outline-none disabled:cursor-not-allowed"
           />
           <button
             type="submit"
-            disabled={updating || !pushbackInput.trim()}
+            disabled={updating || isLocked || !pushbackInput.trim()}
+            title={isLocked ? "Plan Approved & Locked" : "Send request"}
             aria-busy={updating}
             aria-label="Send request"
-            className="btn-primary p-2 rounded-xl disabled:opacity-40 cursor-pointer shrink-0"
+            className="btn-primary p-2 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

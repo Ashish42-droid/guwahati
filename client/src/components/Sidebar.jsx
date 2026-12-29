@@ -161,7 +161,7 @@ export default function Sidebar({
                           isActive ? "text-[#7dd3fc]" : "text-[#dce6f2]"
                         }`}
                       >
-                        {fmtCampaignTitle(c.title)}
+                        {fmtCampaignTitle(c.title, c.budget_inr ?? c.current_plan?.summary?.budget_inr)}
                       </div>
                       <div className="text-[11px] text-[#8fa3ba] flex items-center gap-1.5 mt-0.5">
                         <span

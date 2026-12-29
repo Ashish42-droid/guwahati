@@ -23,6 +23,7 @@ from backend.agents import SpendItRightEngine
 from backend.prepare_real_data import DATA_DIR
 from backend.validation import (
     LLM_BASELINE_CACHE,
+    README_LLM_BASELINE_BENCHMARK,
     merge_llm_baseline_into_validation,
     refresh_llm_baseline,
     run_validation_suite,
@@ -43,6 +44,9 @@ def _sync_validation_llm_cache(val_obj: dict) -> dict:
             VAL_CACHE.write_text(json.dumps(val_obj, indent=2), encoding="utf-8")
         except Exception:
             pass
+    elif c2.get("zero_shot_llm_log_mae") is None:
+        merge_llm_baseline_into_validation(val_obj, README_LLM_BASELINE_BENCHMARK)
+        val_obj.setdefault("check_2_baselines", {})["zero_shot_llm_source"] = "readme_benchmark"
     return val_obj
 
 
@@ -149,18 +153,20 @@ def pushback(req: PushbackRequest):
 @app.get("/api/validation")
 def get_validation(run_llm: bool = Query(default=False)):
     global validation_cache
-    if (
-        run_llm
-        and validation_cache.get("check_2_baselines", {}).get("zero_shot_llm_log_mae") is None
-        and get_gemini_api_key()
-    ):
+    c2 = validation_cache.get("check_2_baselines", {})
+    has_live_llm = (
+        c2.get("zero_shot_llm_log_mae") is not None
+        and c2.get("zero_shot_llm_source") != "readme_benchmark"
+    )
+    if run_llm and not has_live_llm and get_gemini_api_key():
         try:
             updated = refresh_llm_baseline(engine, validation_cache, force=False)
+            updated.setdefault("check_2_baselines", {})["zero_shot_llm_source"] = "live_cache"
             validation_cache = updated
             VAL_CACHE.write_text(json.dumps(validation_cache, indent=2), encoding="utf-8")
         except Exception:
             pass
-    return validation_cache
+    return _sync_validation_llm_cache(validation_cache)
 
 
 @app.post("/api/validation/llm-baseline")
@@ -173,6 +179,7 @@ def run_llm_baseline(force: bool = Query(default=True)):
         )
     try:
         updated = refresh_llm_baseline(engine, validation_cache, force=force)
+        updated.setdefault("check_2_baselines", {})["zero_shot_llm_source"] = "live_cache"
         validation_cache = updated
         VAL_CACHE.write_text(json.dumps(validation_cache, indent=2), encoding="utf-8")
         return validation_cache

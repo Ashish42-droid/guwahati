@@ -31,6 +31,18 @@ from backend.models import (
 
 LLM_BASELINE_CACHE = Path(__file__).resolve().parent.parent / "data" / "llm_baseline_cache.json"
 
+# Held-out benchmark recorded in README.md (n=150 stratified sample, CUTOFF_DATE=2024-10-01).
+# Used only as a read-only fallback when data/llm_baseline_cache.json is absent.
+README_LLM_BASELINE_BENCHMARK = {
+    "model": "gemini-3.5-flash-lite",
+    "sample_n": 150,
+    "zero_shot_llm_log_mae": 0.667,
+    "zero_shot_llm_median_abs_err": 286.0,
+    "zero_shot_llm_mean_abs_err": 11791.0,
+    "sample_model_log_mae": 0.486,
+    "sample_model_median_abs_err": 196.0,
+}
+
 
 def _get_gemini_api_key() -> str:
     return get_gemini_api_key()

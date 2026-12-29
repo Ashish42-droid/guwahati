@@ -221,10 +221,23 @@ export function splitCreatorSubtopics(creator, targetSubtopics = []) {
   return { matched, other };
 }
 
-export function fmtCampaignTitle(title) {
+export function fmtCampaignTitle(title, budgetInr) {
   const s = String(title || "").trim();
   if (!s) return "Untitled plan";
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  let out = s.charAt(0).toUpperCase() + s.slice(1);
+  if (typeof budgetInr === "number" && budgetInr > 0) {
+    const badge = fmtInrShort(budgetInr);
+    if (/\(₹[\d.,]+\s*(?:L|k|Cr)?\)\s*$/i.test(out)) {
+      out = out.replace(/\(₹[\d.,]+\s*(?:L|k|Cr)?\)\s*$/i, `(${badge})`);
+    }
+  } else {
+    // Fallback when budgetInr isn't passed: convert rounded sub-lakh "(₹0.xL)" to thousands.
+    out = out.replace(/\(₹(0\.\d+)L\)/i, (_, val) => {
+      const rupees = Math.round(parseFloat(val) * 100_000);
+      return `(${fmtInrShort(rupees)})`;
+    });
+  }
+  return out;
 }
 
 /**

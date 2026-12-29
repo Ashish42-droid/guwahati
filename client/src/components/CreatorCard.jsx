@@ -38,6 +38,7 @@ export default function CreatorCard({
   isExpanded,
   isHighlighted,
   updating,
+  locked = false,
   onToggleExpand,
   onSwap,
   onAskAbout,
@@ -146,11 +147,12 @@ export default function CreatorCard({
 
           <button
             type="button"
-            disabled={updating}
+            disabled={updating || locked}
             aria-busy={updating}
+            title={locked ? "Plan Approved & Locked" : `Replace ${displayName}`}
             aria-label={`Swap ${displayName} for someone else`}
             onClick={() => onSwap(displayName)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] border border-white/12 bg-white/4 hover:bg-[#fb7185]/16 hover:border-[#fb7185]/40 hover:text-[#fda4af] text-[12px] font-medium text-[#dce6f2] disabled:opacity-40 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] border border-white/12 bg-white/4 hover:bg-[#fb7185]/16 hover:border-[#fb7185]/40 hover:text-[#fda4af] text-[12px] font-medium text-[#dce6f2] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white/4 disabled:hover:border-white/12 disabled:hover:text-[#dce6f2] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3 h-3" aria-hidden="true" />
             <span>Replace</span>
@@ -265,9 +267,10 @@ export default function CreatorCard({
             {onAskAbout && (
               <button
                 type="button"
-                disabled={updating}
+                disabled={updating || locked}
+                title={locked ? "Plan Approved & Locked" : undefined}
                 onClick={() => onAskAbout(displayName)}
-                className="inline-flex items-center gap-1 text-[#38bdf8] hover:text-[#7dd3fc] hover:underline font-medium cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-[#38bdf8] hover:text-[#7dd3fc] hover:underline font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:no-underline"
               >
                 <MessageSquare className="w-3 h-3" aria-hidden="true" />
                 <span>Ask helper about {displayName}</span>

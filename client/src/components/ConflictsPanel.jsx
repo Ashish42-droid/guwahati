@@ -10,6 +10,7 @@ export default function ConflictsPanel({
   onAskWhyNot,
   onViewAll,
   updating,
+  locked = false,
   expandedView = false,
 }) {
   const visibleSkipped = expandedView ? skipped : skipped.slice(0, 4);
@@ -74,10 +75,11 @@ export default function ConflictsPanel({
               <button
                 key={c.creator_id}
                 type="button"
-                disabled={updating}
+                disabled={updating || locked}
                 aria-busy={updating}
+                title={locked ? "Plan Approved & Locked" : undefined}
                 onClick={() => onAskWhyNot(displayName)}
-                className={`text-left rounded-xl p-3.5 border transition-colors cursor-pointer disabled:opacity-50 space-y-1.5 ${
+                className={`text-left rounded-xl p-3.5 border transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed space-y-1.5 ${
                   isFlagged
                     ? "bg-[#fb7185]/8 border-[#fb7185]/28 hover:bg-[#fb7185]/14 text-[#dce6f2]"
                     : "bg-white/4 border-white/10 hover:border-[#38bdf8]/35 text-[#dce6f2]"
@@ -115,7 +117,7 @@ export default function ConflictsPanel({
                 )}
 
                 <div className="text-[11px] font-medium text-[#38bdf8]">
-                  Click to ask helper for details →
+                  {locked ? "Plan locked (read-only)" : "Click to ask helper for details →"}
                 </div>
               </button>
             );
