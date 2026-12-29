@@ -3,28 +3,28 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 
 const FAQS = [
   {
-    q: "Where does the creator and post data come from?",
-    a: "Spend It Right is backed by 199,000 real TikTok posts across 1,607 creators from the public lingbow/tiktok-video-engagement-200k dataset, joined at day-7 engagement snapshots and pre-post creator follower snapshots.",
+    q: "Where do the creator numbers come from?",
+    a: "We use 199,000 real TikTok posts from 1,607 creators in a public dataset (lingbow/tiktok-video-engagement-200k). Each post uses real views from the first 7 days and follower counts from before the post went up.",
   },
   {
-    q: "Are creator prices real or simulated?",
-    a: "Views, likes, comments, shares, followers, dates, and topics are 100% real data. Only creator INR rate cards (computed from pre-cutoff follower tiers) and campaign budgets are simulated—and clearly labeled everywhere in the UI and API.",
+    q: "Are the creator prices real quotes?",
+    a: "No. Views, likes, comments, shares, followers, dates, and topics are real. Creator prices in INR and budgets are estimated from follower size, not real quotes, and we mark them as estimated everywhere.",
   },
   {
-    q: "How does it prevent data leakage in predictions?",
-    a: "A strict temporal cutoff (2024-10-01) splits 141,573 training posts from 57,427 held-out test posts. Every rolling creator history feature is shifted by 1 post, and follower counts come from day-before creator snapshots.",
+    q: "How do you test without cheating?",
+    a: "We taught the tool using 141,573 posts before Oct 1, 2024, then tested it on 57,427 newer posts it had never seen. Each guess only looks at older posts and follower counts from the day before.",
   },
   {
-    q: "What happens when Trend Scout and Campaign Auditor disagree?",
-    a: "If a creator is riding a rising topic trend (+%/wk) while exhibiting engagement skew, extreme viral volatility, or high ad saturation, the Coordinator down-weights trust, skips flagged picks, and surfaces 'Why not Creator_XXXX?' so you can inspect or override.",
+    q: "What if a creator is in a hot topic but looks risky?",
+    a: "If a creator posts in a rising topic but has odd likes, views that swing a lot from post to post, or posts lots of ads, we lower their trust score and leave them out. We show you why, and you can still add them back if you want.",
   },
   {
-    q: "How does conversational pushback work?",
-    a: "You can type adjustments like 'Cut to ₹6,00,000', 'Focus on tutorials', 'Remove Creator_0042', or 'Why not Creator_0105?'. Each revision is stored as v1, v2, etc. in MongoDB (or local JSON fallback).",
+    q: "How do I ask for changes?",
+    a: "Type what you want in plain words, like 'Cut to ₹6,00,000', 'Focus on tutorials', 'Remove Dev Nair', or 'Why not Sia Luthra?'. Each change saves a new version (v1, v2, and so on).",
   },
   {
-    q: "Can I run the full stack locally without MongoDB installed?",
-    a: "Yes. If local MongoDB is unreachable, the Express gateway automatically falls back to a local JSON store (data/campaigns_db.json) while still serving the full React UI and proxying Python ML inference.",
+    q: "Do I need a database installed to run this on my computer?",
+    a: "No. If MongoDB is not running, the app saves your plans in a local file (data/campaigns_db.json) automatically.",
   },
 ];
 
@@ -36,16 +36,16 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
         <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5" data-reveal>
             <span className="text-xs font-semibold uppercase tracking-widest text-indigo-200">
-              Held-Out Backtest · ₹10,00,000 Budget
+              Test on past posts, ₹10,00,000 budget
             </span>
             <h2 className="font-display text-[clamp(44px,6.2vw,92px)] leading-[0.96] text-white">
-              “Most-followed” isn’t high ROI.
+              Biggest follower count does not mean most views.
             </h2>
             <p className="text-[17px] leading-[1.6] text-indigo-100/90 max-w-[44ch]">
-              On 57,427 real held-out Oct–Nov posts, picking the 2 largest creators burned ₹10 lakh
-              for 370,514 mean views. Our co-pilot spread the same budget across 9 audited creators
-              for <strong>1,503,714 real mean day-7 views</strong>—a{" "}
-              <strong>+305.8% lift</strong>.
+              We tested a ₹10 lakh budget on 57,427 real Oct to Nov posts. Picking the 2 biggest
+              accounts spent ₹10 lakh for 370,514 combined average views. Spreading that same budget
+              across 9 checked creators brought <strong>1,503,714 combined average views in the first 7 days</strong>.
+              That is <strong>305.8% more average views</strong>.
             </p>
           </div>
 
@@ -53,11 +53,11 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
             <div className="bg-white text-[#1d2130] rounded-[18px] p-6 shadow-[var(--shadow-float)] space-y-5">
               <div className="flex items-baseline justify-between gap-2 border-b border-[#e3e1d9] pb-4">
                 <div>
-                  <div className="text-xs text-[#565b69]">Real Oct–Nov Backtest</div>
+                  <div className="text-xs text-[#565b69]">Real Oct to Nov posts test</div>
                   <div className="font-display text-3xl text-[#0c1229]">₹10,00,000</div>
                 </div>
                 <span className="font-mono-code text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e4f1e8] text-[#1f7548]">
-                  +305.8% lift
+                  +305.8% more avg views
                 </span>
               </div>
 
@@ -65,7 +65,7 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-[#0c1229]">
-                      Spend It Right Co-Pilot (9 creators)
+                      Your creator list (9 creators)
                     </span>
                     <span className="font-mono-code font-semibold text-[#2446c7] tabular-nums">
                       1,503,714 views
@@ -77,14 +77,14 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
                     ))}
                   </div>
                   <div className="text-xs text-[#565b69] tabular-nums">
-                    786,849 median views · ₹9,99,000 sim spend
+                    786,849 combined typical views, ₹9,99,000 est. spend
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-[#565b69]">
-                      Most-Followed Baseline (2 mega creators)
+                      Picking the biggest accounts (2 creators)
                     </span>
                     <span className="font-mono-code font-medium text-[#565b69] tabular-nums">
                       370,514 views
@@ -97,19 +97,19 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
                     <span className="h-2 flex-1 rounded-full bg-[#e5e4dc]" />
                   </div>
                   <div className="text-xs text-[#6b707c] tabular-nums">
-                    21,846 median views · ₹10,00,000 sim spend
+                    21,846 combined typical views, ₹10,00,000 est. spend
                   </div>
                 </div>
               </div>
 
               <div className="pt-3 border-t border-[#e3e1d9] flex items-center justify-between text-xs">
-                <span className="text-[#565b69]">80% CQR interval coverage: 80.1%</span>
+                <span className="text-[#565b69]">In our tests, 80.1% of single posts landed in their range</span>
                 <button
                   type="button"
                   onClick={onOpenValidation}
                   className="font-medium text-[#2446c7] hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
-                  Inspect all 4 checks <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  How accurate is this? <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -122,26 +122,24 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
         <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-6" data-reveal>
             <h2 className="font-display text-[clamp(38px,4.5vw,62px)] leading-[1.02] text-[#0c1229]">
-              Predict honestly. Never invent numbers.
+              Honest numbers. No guessing games.
             </h2>
 
             <div className="space-y-4 text-[15px] leading-relaxed text-[#565b69]">
               <p>
-                <strong className="text-[#0c1229]">In Python ML:</strong> Three trained{" "}
-                <span className="font-mono-code text-xs text-[#1d2130]">
-                  HistGradientBoostingRegressor
-                </span>{" "}
-                quantile models predict log-views across 28 strictly pre-post features, calibrated
-                via Conformalized Quantile Regression.
+                <strong className="text-[#0c1229]">For view estimates:</strong> We study each
+                creator&apos;s past posts and 28 details known before a post goes live, then give
+                you a low, typical, and high estimate for the first 7 days.
               </p>
               <p>
-                <strong className="text-[#0c1229]">In the Coordinator:</strong> Deterministic rules
-                settle agent disagreements between Trend Scout and Campaign Auditor—never an LLM
-                hallucinating view counts.
+                <strong className="text-[#0c1229]">For picks and warnings:</strong> Clear rules
+                decide who passes Creator check and who gets left out. Chat replies never make up
+                view numbers.
               </p>
               <p>
-                <strong className="text-[#0c1229]">In the UI:</strong> Simulated INR rate cards are
-                explicitly marked alongside real day-7 engagement outcomes and model risk notes.
+                <strong className="text-[#0c1229]">On your screen:</strong> Estimated prices in
+                INR are clearly labeled as not real quotes, right next to real past views and
+                honest warnings.
               </p>
             </div>
 
@@ -151,7 +149,7 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
                 onClick={onOpenValidation}
                 className="text-[#2446c7] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
-                See validation metrics (0.599 Log-MAE)
+                How accurate is this?
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -163,69 +161,69 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
               viewBox="0 0 640 480"
               className="w-full max-w-[600px] h-auto"
               role="img"
-              aria-label="Four-layer Spend It Right architecture: User Goal Brief, Coordinator and Rules, Three Specialist ML Models, and 199k Real TikTok Posts"
+              aria-label="How Spend It Right works in four steps: your brief, our rules and checks, three scoring tools, and 199,000 real TikTok posts"
             >
               {/* Layer 4 (Bottom): 199k Real Day-7 Posts */}
-              <g transform="translate(80, 356)">
+              <g transform="translate(50, 356)">
                 <polygon
-                  points="240,0 480,52 240,104 0,52"
+                  points="270,0 540,54 270,108 0,54"
                   fill="#ffffff"
                   stroke="#c8c5b9"
                   strokeWidth="1.5"
                 />
-                <text x="240" y="47" textAnchor="middle" fill="#1d2130" fontSize="15" fontWeight="600">
-                  199,000 Real TikTok Posts
+                <text x="270" y="49" textAnchor="middle" fill="#1d2130" fontSize="14.5" fontWeight="600">
+                  199,000 real TikTok posts
                 </text>
-                <text x="240" y="66" textAnchor="middle" fill="#565b69" fontSize="11.5">
-                  lingbow/tiktok-video-engagement-200k (Pre-Cutoff Causal Split)
+                <text x="270" y="67" textAnchor="middle" fill="#565b69" fontSize="11.5">
+                  Views in the first 7 days, using only older info
                 </text>
               </g>
 
               {/* Layer 3: 3 Specialist ML Models */}
-              <g transform="translate(80, 244)">
+              <g transform="translate(50, 244)">
                 <polygon
-                  points="240,0 480,52 240,104 0,52"
+                  points="270,0 540,54 270,108 0,54"
                   fill="#f7f6f1"
                   stroke="#c8c5b9"
                   strokeWidth="1.5"
                 />
-                <text x="240" y="47" textAnchor="middle" fill="#1d2130" fontSize="15" fontWeight="600">
-                  3 Specialist ML Models
+                <text x="270" y="49" textAnchor="middle" fill="#1d2130" fontSize="14.5" fontWeight="600">
+                  3 scoring checks
                 </text>
-                <text x="240" y="66" textAnchor="middle" fill="#565b69" fontSize="11.5">
-                  Trend Scout · Influencer Intel (80% CQR) · Campaign Auditor
+                <text x="270" y="67" textAnchor="middle" fill="#565b69" fontSize="11.5">
+                  Trending topics, View range, Creator check
                 </text>
               </g>
 
               {/* Layer 2 (Highlighted Accent): Coordinator & Conflict Settlement */}
-              <g transform="translate(80, 132)">
+              <g transform="translate(50, 132)">
                 <polygon
-                  points="240,0 480,52 240,104 0,52"
+                  points="270,0 540,54 270,108 0,54"
                   fill="#e9edfb"
                   stroke="#2446c7"
                   strokeWidth="2.2"
                 />
-                <text x="240" y="47" textAnchor="middle" fill="#2446c7" fontSize="15" fontWeight="700">
-                  Coordinator &amp; Budget Optimizer
+                <text x="270" y="49" textAnchor="middle" fill="#2446c7" fontSize="14.5" fontWeight="700">
+                  Rules and budget splitter
                 </text>
-                <text x="240" y="66" textAnchor="middle" fill="#1b379f" fontSize="11.5">
-                  Deterministic Trust Weighting · Pushback &amp; Revision History
+                <text x="270" y="67" textAnchor="middle" fill="#1b379f" fontSize="11.5">
+                  Trust score checks and your changes
                 </text>
               </g>
 
               {/* Layer 1 (Top): Plain-Language Manager UI */}
-              <g transform="translate(80, 20)">
+              <g transform="translate(50, 20)">
                 <polygon
-                  points="240,0 480,52 240,104 0,52"
+                  points="270,0 540,54 270,108 0,54"
                   fill="#0c1229"
                   stroke="#0c1229"
                   strokeWidth="1.5"
                 />
-                <text x="240" y="47" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">
-                  Campaign Co-Pilot UI
+                <text x="270" y="49" textAnchor="middle" fill="#ffffff" fontSize="14.5" fontWeight="600">
+                  Your planning screen
                 </text>
-                <text x="240" y="66" textAnchor="middle" fill="#cbd5e1" fontSize="11.5">
-                  Plain-Language Goal → CQR Bars → Live Pushback &amp; CSV Export
+                <text x="270" y="67" textAnchor="middle" fill="#cbd5e1" fontSize="11.5">
+                  Brief, likely ranges, CSV download
                 </text>
               </g>
             </svg>
@@ -238,11 +236,11 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
         <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-4" data-reveal>
             <h2 className="font-display text-[clamp(38px,4.5vw,62px)] leading-[1.02] text-[#0c1229]">
-              Real creator signals. Zero PII.
+              Real numbers. No personal details.
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#565b69] max-w-[38ch]">
-              Raw author identifiers, video IDs, and caption text are stripped before training so
-              only behavioral trajectories and anonymized handles reach your screen.
+              We remove real usernames, video links, and captions before the tool sees them. You
+              only see past view patterns and made-up display names.
             </p>
           </div>
 
@@ -250,12 +248,12 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-4 items-center">
               <div className="rounded-[18px] bg-[#f7f6f1] border border-[#e3e1d9] p-5 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b707c]">
-                  Public Dataset
+                  Public post data
                 </div>
                 <div className="text-sm text-[#1d2130] leading-relaxed">
-                  Day-7 engagement &amp; pre-post follower counts; raw handles{" "}
+                  First-7-day views and earlier follower counts. Real names{" "}
                   <span className="px-1.5 py-0.5 rounded bg-[#f7ecda] text-[#94570a] font-mono-code text-xs">
-                    stripped
+                    removed
                   </span>
                 </div>
               </div>
@@ -266,14 +264,14 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
 
               <div className="rounded-[18px] bg-[#0c1229] text-white p-5 space-y-2 shadow-[var(--shadow-card)]">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
-                  Causal ML Engine
+                  Our checks
                 </div>
                 <div className="text-sm text-slate-200 leading-relaxed">
                   Scores{" "}
                   <span className="px-1.5 py-0.5 rounded bg-[#6684ff]/25 text-[#c9d4ff] font-mono-code text-xs">
-                    [Creator_0001..1607]
+                    1,607 unnamed creator profiles
                   </span>{" "}
-                  strictly before cutoff
+                  using only past posts.
                 </div>
               </div>
 
@@ -283,10 +281,10 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
 
               <div className="rounded-[18px] bg-[#f7f6f1] border border-[#e3e1d9] p-5 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b707c]">
-                  Your Workspace
+                  Your screen
                 </div>
                 <div className="text-sm text-[#1d2130] leading-relaxed">
-                  Verified plan + simulated INR tiers stored in MongoDB / JSON
+                  Your creator list and estimated prices (not real quotes), saved locally.
                 </div>
               </div>
             </div>
@@ -294,15 +292,15 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
             <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-[#565b69]">
               <li className="flex items-start gap-2.5">
                 <span className="mt-2.5 w-4 h-0.5 bg-[#1f7548] shrink-0" aria-hidden="true" />
-                <span>Deterministic anonymization across all 1,607 creators</span>
+                <span>Real account names hidden for all 1,607 creators</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="mt-2.5 w-4 h-0.5 bg-[#1f7548] shrink-0" aria-hidden="true" />
-                <span>Explicit simulation labels on INR rate cards</span>
+                <span>Every INR price is labeled as estimated, not a real quote</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="mt-2.5 w-4 h-0.5 bg-[#1f7548] shrink-0" aria-hidden="true" />
-                <span>Works offline with automatic local JSON fallback</span>
+                <span>Works on your computer without a separate database</span>
               </li>
             </ul>
           </div>
@@ -314,20 +312,20 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
         <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-4" data-reveal>
             <h2 className="font-display text-[clamp(38px,4.5vw,62px)] leading-[1.02] text-[#0c1229]">
-              Questions, answered.
+              Common questions
             </h2>
             <p className="text-[16px] text-[#565b69]">
-              Everything behind the ML pipeline, calibration checks, and workspace storage.
+              Where the numbers come from, how we test them, and how your plans are saved.
             </p>
             <div className="flex flex-wrap gap-2 pt-2 text-xs font-mono-code">
               <span className="px-2.5 py-1 rounded-full bg-white border border-[#e3e1d9] text-[#1d2130]">
-                0.599 Log-MAE
+                Tested on 57,427 posts
               </span>
               <span className="px-2.5 py-1 rounded-full bg-white border border-[#e3e1d9] text-[#1f7548]">
-                80.1% CQR Coverage
+                80.1% single posts in range
               </span>
               <span className="px-2.5 py-1 rounded-full bg-white border border-[#e3e1d9] text-[#2446c7]">
-                +305.8% Lift
+                +305.8% more avg views
               </span>
             </div>
           </div>
@@ -366,7 +364,7 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
         />
         <div className="relative z-10 mx-auto max-w-[1440px] text-center space-y-7" data-reveal>
           <h2 className="font-display text-[clamp(42px,5.8vw,88px)] leading-[0.98] text-white max-w-[14ch] mx-auto">
-            Your next creator budget deserves proof.
+            Check your creator plan before you spend.
           </h2>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <button
@@ -374,14 +372,14 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
               onClick={onOpenWorkspace}
               className="btn-light px-7 h-[56px] rounded-[14px] text-[16px] font-medium cursor-pointer"
             >
-              Open Campaign Co-Pilot
+              Create my plan
             </button>
             <button
               type="button"
               onClick={onOpenValidation}
               className="px-5 h-[56px] rounded-[14px] text-[15px] font-medium text-slate-200 hover:text-white border border-white/15 hover:border-white/30 transition-colors cursor-pointer"
             >
-              View Validation Report →
+              How accurate is this?
             </button>
           </div>
         </div>
@@ -389,30 +387,30 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
 
       <footer className="bg-[#f7f6f1] border-t border-[#e3e1d9] px-5 md:px-10 lg:px-16 py-7">
         <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-4 text-xs text-[#565b69]">
-          <span>Spend It Right · ENCODE (UDGAM 27) × Live2.ai</span>
+          <span>Spend It Right, ENCODE (UDGAM 27) × Live2.ai</span>
           <div className="flex flex-wrap items-center gap-5">
             <a href="#story" className="hover:text-[#0c1229]">
               How it works
             </a>
             <a href="#features" className="hover:text-[#0c1229]">
-              Capabilities
+              What it checks
             </a>
             <a href="#architecture" className="hover:text-[#0c1229]">
-              Architecture
+              How it stays honest
             </a>
             <button
               type="button"
               onClick={onOpenValidation}
               className="hover:text-[#0c1229] cursor-pointer"
             >
-              Validation
+              How accurate is this?
             </button>
             <button
               type="button"
               onClick={onOpenWorkspace}
               className="font-medium text-[#2446c7] hover:underline cursor-pointer"
             >
-              Open Co-Pilot
+              Create a plan
             </button>
           </div>
         </div>

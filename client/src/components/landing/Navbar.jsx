@@ -24,8 +24,8 @@ export default function Navbar({ onOpenWorkspace, onOpenValidation }) {
 
   const navLinks = [
     { href: "#story", label: "How it works" },
-    { href: "#features", label: "Capabilities" },
-    { href: "#architecture", label: "Architecture" },
+    { href: "#features", label: "Checks" },
+    { href: "#architecture", label: "Honesty" },
     { href: "#privacy", label: "Privacy" },
     { href: "#faq", label: "FAQ" },
   ];
@@ -33,7 +33,7 @@ export default function Navbar({ onOpenWorkspace, onOpenValidation }) {
   return (
     <header className="sticky top-2 z-40 mt-2 px-3 md:top-3 md:mt-3 md:px-6">
       <nav
-        aria-label="Primary navigation"
+        aria-label="Main navigation"
         className={`mx-auto max-w-[1440px] rounded-full px-4 md:px-6 h-[56px] md:h-[60px] flex items-center justify-between gap-4 transition-[background-color,box-shadow,border-color] duration-300 ease-out border ${
           scrolled
             ? "bg-white/88 backdrop-blur-md border-[#e3e1d9] shadow-[var(--shadow-glass)]"
@@ -62,9 +62,10 @@ export default function Navbar({ onOpenWorkspace, onOpenValidation }) {
           <button
             type="button"
             onClick={onOpenValidation}
+            aria-label="How accurate is this?"
             className="hidden sm:inline-flex items-center gap-1 text-[14px] font-medium text-[#565b69] hover:text-[#0c1229] px-3 py-1.5 rounded-xl whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            <span>Validation</span>
+            <span>Accuracy</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
 
@@ -73,7 +74,7 @@ export default function Navbar({ onOpenWorkspace, onOpenValidation }) {
             onClick={onOpenWorkspace}
             className="btn-primary px-4 h-9 rounded-[10px] text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Open Co-Pilot
+            Create plan
           </button>
 
           <button
@@ -112,7 +113,7 @@ export default function Navbar({ onOpenWorkspace, onOpenValidation }) {
             }}
             className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-[#2446c7] hover:bg-[#e9edfb] cursor-pointer"
           >
-            Validation Report (4 Checks)
+            How accurate is this?
           </button>
         </div>
       )}

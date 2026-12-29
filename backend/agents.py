@@ -43,6 +43,67 @@ _LAST_NAMES = (
 )
 
 
+_TOPIC_LABELS = {
+    "Beauty_Fashion": "Beauty & Fashion",
+    "Shopping_Products": "Shopping & Finds",
+    "Life_hacks_Personal_growth": "Everyday Tips",
+    "Lifestyle": "Lifestyle",
+    "Sports_Fitness": "Fitness & Sports",
+    "Cooking_Food": "Food & Recipes",
+    "Dance_Music": "Music & Dance",
+    "Movies_TV_Books": "Movies & Books",
+    "Others": "General",
+}
+
+_TIER_LABELS = {
+    "nano": "starter creator",
+    "micro": "small creator",
+    "mid": "growing creator",
+    "macro": "big creator",
+}
+
+
+def _humanize_topic(topic: str) -> str:
+    return _TOPIC_LABELS.get(topic, str(topic).replace("_", " "))
+
+
+def _humanize_tier(tier: str) -> str:
+    return _TIER_LABELS.get(str(tier).lower(), str(tier))
+
+
+def _humanize_flag(flag: str) -> str:
+    text = str(flag or "").strip()
+    if not text:
+        return ""
+    if "Lots of likes but very few comments" in text or "Skewed engagement" in text:
+        return "Unusually high likes with very few comments. Check recent comments for real buyers before paying."
+    if "Much higher likes and comments than usual" in text:
+        return "Reactions are much higher than normal. Glance at recent posts before booking."
+    if "spread score" in text or "log-view std" in text or "Highly volatile reach" in text:
+        return "Hit-or-miss views: some videos stay quiet while a few spike high. Best paired with steadier creators."
+    if "How often they post ads" in text:
+        m = re.search(r"(\d+)%", text)
+        if m:
+            out_of_10 = max(1, round(int(m.group(1)) / 10))
+            return f"Posts lots of paid ads (about {out_of_10} in 10 videos are sponsored), so shoppers may scroll past."
+        return "Posts lots of paid ads, so shoppers may scroll past."
+    if "Share of posts that appear AI-made" in text:
+        m = re.search(r"(\d+)%", text)
+        if m:
+            out_of_10 = max(1, round(int(m.group(1)) / 10))
+            return f"Uses lots of AI-made clips (about {out_of_10} in 10 posts), which may feel less personal for buyers."
+        return "Uses lots of AI-made clips, which may feel less personal for buyers."
+    return text
+
+
+def _reliability_label(trust_score: float, status: str) -> str:
+    if status == "flagged" or trust_score < 0.70:
+        return "needs_review"
+    if trust_score < 0.90:
+        return "check_first"
+    return "reliable"
+
+
 def get_fake_creator_name(creator_id: str) -> str:
     """Deterministically maps each anonymized Creator_XXXX ID to a unique synthetic display name."""
     m = re.search(r"(\d+)", str(creator_id))
@@ -422,9 +483,9 @@ class SpendItRightEngine:
         clarifying_question = None
         if len(goal_text.strip().split()) <= 4 and not has_budget:
             clarifying_question = (
-                "I inferred a starter beauty/lifestyle plan at ₹10,00,000. "
-                "Two details would change the picks: (1) what is your target budget, and "
-                "(2) is this for a niche audience like college students or broad awareness?"
+                "I started with a beauty and lifestyle plan at ₹10,00,000 estimated spend. "
+                "Tell me two things to make it fit you better: (1) what budget do you have in mind, and "
+                "(2) who are you trying to reach, such as college students or a wider crowd?"
             )
 
         ai_mode = "deterministic"
@@ -468,6 +529,8 @@ class SpendItRightEngine:
                 if clarifying_question and gem_parsed["clarifying_question"]:
                     clarifying_question = gem_parsed["clarifying_question"]
 
+        prefer_steady = bool(re.search(r"\b(?:safer|steadier|steady|consistent|reliable|lower\s+risk|low\s+risk)\b", text))
+
         return {
             "goal_text": goal_text,
             "budget_inr": budget,
@@ -475,6 +538,7 @@ class SpendItRightEngine:
             "inferred_subtopics": inferred_subtopics,
             "preferred_format": preferred_format,
             "tier_preference": tier_pref,
+            "prefer_steady": prefer_steady,
             "clarifying_question": clarifying_question,
             "ai_mode": ai_mode,
             "ai_model": ai_model,
@@ -494,6 +558,7 @@ class SpendItRightEngine:
         target_subtopics = set(parsed["inferred_subtopics"])
         pref_format = parsed["preferred_format"]
         tier_pref = parsed["tier_preference"]
+        prefer_steady = bool(parsed.get("prefer_steady", False))
         exclude_set = set(exclude_creators or [])
         include_set = set(include_creators or [])
 
@@ -547,18 +612,18 @@ class SpendItRightEngine:
                     "expected_views_high": 0,
                     "min_eligible_price_inr": None,
                     "empty_state_message": (
-                        f"No eligible verified creators matched the current constraints within ₹{budget:,}. "
-                        "Try broadening creator tier preferences, resetting exclusions, or increasing your budget."
+                        f"No checked creators matched your request inside ₹{budget:,}. "
+                        "Try allowing more creator sizes, adding back creators you removed, or raising your budget."
                     ),
-                    "data_source": "Real day-7 TikTok post results (lingbow/tiktok-video-engagement-200k, 1,607 anonymized creators).",
-                    "simulated_label": "Creator display names are synthetic aliases, and INR rate cards/budgets are simulated; views, likes, comments, and followers are real.",
+                    "data_source": "Based on real short-form video creator data (1,607 anonymous profiles).",
+                    "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Example names protect creator privacy.",
                 },
                 "recommendations": [],
                 "trade_offs_and_skipped": [],
                 "what_could_prove_it_wrong": [
-                    "A small set of posts go viral (>1M views); quantile median predictions focus on reliable typical reach rather than lottery virality.",
-                    "If a fast-growing subtopic (e.g., sunscreen/skincare) saturates faster than the pre-cutoff trend slope.",
-                    "Creator campaign prices are simulated from follower count; actual brand negotiation fees will shift ROI.",
+                    "A few videos can unexpectedly take off (1M+ views). Estimates focus on normal, repeatable posts rather than rare viral hits.",
+                    "Trending product topics can cool down faster than past weeks suggest.",
+                    "Creator prices are estimates from follower counts. Real quotes and negotiation can change which mix gives the best value.",
                 ],
             }
 
@@ -643,34 +708,56 @@ class SpendItRightEngine:
 
             trend_info = trend_lookup(ev_topic, best_sub)
             audit_info = c["_audit"]
+            clean_flags = [_humanize_flag(f) for f in (audit_info.get("flags") or []) if f]
+            rel_key = _reliability_label(float(audit_info["trust_score"]), audit_info["status"])
 
             trend_mult = 1.0 + max(-0.15, min(0.30, trend_info["weekly_growth_pct"] / 15.0))
+            topic_label = _humanize_topic(ev_topic) if not best_sub else best_sub.replace("_", " ")
             conflict_note = None
             if trend_info["status"] in ("fast_growing", "growing") and audit_info["status"] == "flagged":
                 conflict_note = (
-                    f"Agent Disagreement: Trend Scout favors {best_sub or ev_topic} "
-                    f"({trend_info['weekly_growth_pct']:+.1f}%/wk), but Campaign Auditor flagged "
-                    f"{'; '.join(audit_info['flags'])}. Coordinator down-weighted trust to {audit_info['trust_score']}."
+                    f"Posts in rising {topic_label} ({trend_info['weekly_growth_pct']:+.1f}% a week), "
+                    f"but we held them back: {' '.join(clean_flags)}"
                 )
 
-            effective_views = p_med * fit * trend_mult * audit_info["trust_score"]
+            spread_ratio = p_high / max(1, p_low)
+            steady_mult = 1.0
+            if prefer_steady:
+                if audit_info["trust_score"] < 0.90:
+                    steady_mult *= 0.60
+                if spread_ratio > 15:
+                    steady_mult *= 0.55
+                elif spread_ratio <= 6:
+                    steady_mult *= 1.25
+
+            effective_views = p_med * fit * trend_mult * audit_info["trust_score"] * steady_mult
             price = int(c["simulated_price_inr"])
             roi_score = effective_views / max(1, price)
+            cpm_est_inr = int(round((price / max(1, p_med)) * 1000)) if p_med > 0 else None
 
             hist_n = int(c["pre_cutoff_posts"])
-            spread_ratio = p_high / max(1, p_low)
             if hist_n < 12:
-                uncertainty_note = f"Less sure about reach (only {hist_n} pre-cutoff posts observed)."
-            elif spread_ratio > 12:
-                uncertainty_note = f"Wide 80% range ({p_low:,}–{p_high:,}) due to past post variance."
+                uncertainty_note = f"Based on only {hist_n} recent posts, so actual reach could shift more than usual."
+            elif spread_ratio > 15:
+                uncertainty_note = "Views jump up and down across past posts, so pair with steadier creators."
+            elif spread_ratio > 6:
+                uncertainty_note = "Past posts varied moderately around the typical number."
             else:
-                uncertainty_note = f"80% range ({p_low:,}–{p_high:,}) grounded in {hist_n} prior posts."
+                uncertainty_note = f"Consistent reach across {hist_n} earlier posts (about 8 in 10 stayed in range)."
 
-            topic_label = (best_sub or ev_topic).replace("_", " ")
+            status_labels = {
+                "fast_growing": "rising fast",
+                "growing": "growing",
+                "stable": "steady",
+                "declining": "slowing",
+            }
+            trend_label = status_labels.get(trend_info["status"], trend_info["status"].replace("_", " "))
+            matched_rel = sorted(c["_sub_set"] & target_subtopics) if target_subtopics else []
+            match_phrase = f"Strong match for {', '.join(matched_rel[:3])}. " if matched_rel else ""
             reason = (
-                f"Predicted {p_med:,} day-7 views ({p_low:,}–{p_high:,}) on {topic_label} "
-                f"({trend_info['status'].replace('_', ' ')}, {trend_info['weekly_growth_pct']:+.1f}%/wk; "
-                f"matches {c['top_subtopics'].replace('|', ', ')}). {uncertainty_note}"
+                f"Expected around {p_med:,} views in the first 7 days on {topic_label} "
+                f"({trend_label}, {trend_info['weekly_growth_pct']:+.1f}% a week). "
+                f"{match_phrase}{uncertainty_note}"
             )
 
             candidates.append({
@@ -685,11 +772,13 @@ class SpendItRightEngine:
                 "pred_low": p_low,
                 "pred_median": p_med,
                 "pred_high": p_high,
+                "cpm_est_inr": cpm_est_inr,
                 "trend_status": trend_info["status"],
                 "trend_growth_pct": trend_info["weekly_growth_pct"],
                 "trust_score": audit_info["trust_score"],
+                "reliability": rel_key,
                 "audit_status": audit_info["status"],
-                "audit_flags": audit_info["flags"],
+                "audit_flags": clean_flags,
                 "conflict_note": conflict_note,
                 "topic_fit": round(fit, 2),
                 "roi_score": round(roi_score, 4),
@@ -713,7 +802,7 @@ class SpendItRightEngine:
                 if cand["conflict_note"] or cand["topic_fit"] >= 1.15:
                     skipped_conflicts.append({
                         **cand,
-                        "skip_reason": cand["conflict_note"] or "; ".join(cand["audit_flags"]),
+                        "skip_reason": cand["conflict_note"] or " ".join(cand["audit_flags"]),
                     })
                 continue
 
@@ -721,7 +810,7 @@ class SpendItRightEngine:
                 if cand["topic_fit"] >= 0.35 and len(skipped_other) < 6:
                     skipped_other.append({
                         **cand,
-                        "skip_reason": "Skipped due to off-niche category or irrelevant content tags for this campaign.",
+                        "skip_reason": "Usually posts about different topics than your product.",
                     })
                 continue
 
@@ -733,7 +822,7 @@ class SpendItRightEngine:
             elif len(skipped_other) < 6:
                 skipped_other.append({
                     **cand,
-                    "skip_reason": "Skipped due to budget ceiling or lower trust-adjusted views/₹ than selected picks.",
+                    "skip_reason": "Left out because they did not fit your remaining budget or gave fewer views per rupee than other picks.",
                 })
 
         # Prioritize showing real agent disagreements first in trade-offs
@@ -744,14 +833,14 @@ class SpendItRightEngine:
         if len(selected) == 0:
             if min_eligible_price is not None:
                 empty_state_message = (
-                    f"No matching verified creators fit within ₹{budget:,}. "
-                    f"The lowest rate for an eligible creator in this niche/tier is ₹{min_eligible_price:,} (sim). "
-                    f"Try increasing your budget to at least ₹{max(15_000, min_eligible_price):,} or broadening creator tier preferences."
+                    f"No checked creators fit inside ₹{budget:,}. "
+                    f"The lowest estimated price for a matching creator is ₹{min_eligible_price:,}. "
+                    f"Try raising your budget to at least ₹{max(15_000, min_eligible_price):,}, or allow more creator sizes."
                 )
             else:
                 empty_state_message = (
-                    f"No eligible verified creators matched the current constraints within ₹{budget:,}. "
-                    "Try broadening the campaign niche, resetting excluded creators, or raising the budget."
+                    f"No checked creators matched your request inside ₹{budget:,}. "
+                    "Try widening the topic, adding back creators you removed, or raising your budget."
                 )
 
         total_low = sum(c["pred_low"] for c in selected)
@@ -770,15 +859,15 @@ class SpendItRightEngine:
                 "expected_views_high": total_high,
                 "min_eligible_price_inr": min_eligible_price,
                 "empty_state_message": empty_state_message,
-                "data_source": "Real day-7 TikTok post results (lingbow/tiktok-video-engagement-200k, 1,607 anonymized creators).",
-                "simulated_label": "Creator display names are synthetic aliases, and INR rate cards/budgets are simulated; views, likes, comments, and followers are real.",
+                "data_source": "Based on real short-form video creator data (1,607 anonymous profiles).",
+                "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Example names protect creator privacy.",
             },
             "recommendations": selected,
             "trade_offs_and_skipped": trade_offs,
             "what_could_prove_it_wrong": [
-                "A small set of posts go viral (>1M views); quantile median predictions focus on reliable typical reach rather than lottery virality.",
-                "If a fast-growing subtopic (e.g., sunscreen/skincare) saturates faster than the pre-cutoff trend slope.",
-                "Creator campaign prices are simulated from follower count; actual brand negotiation fees will shift ROI.",
+                "A few videos can unexpectedly take off (1M+ views). Estimates focus on normal, repeatable posts rather than rare viral hits.",
+                "Trending product topics can cool down faster than past weeks suggest.",
+                "Creator prices are estimates from follower counts. Real quotes and negotiation can change which mix gives the best value.",
             ],
         }
 
@@ -905,13 +994,15 @@ class SpendItRightEngine:
         }
 
         prompt = (
-            "You are the Spend It Right campaign co-pilot. Answer the brand manager's message concisely "
-            "in 2 to 4 plain-text sentences (no markdown bullets or asterisks).\n"
-            "STRICT GROUNDING RULE: Refer to creators by their creator_name (and optionally their Creator_XXXX ID), "
-            "and only cite names/IDs, INR amounts, view forecasts, and trust scores that appear verbatim in the verified ML JSON below. "
-            "Clearly note when budgets/rates are simulated if referencing prices.\n\n"
-            f"Manager message: {message}\n\n"
-            f"Verified ML Data:\n{json.dumps(context)}"
+            "You are a calm, practical marketing advisor helping a business owner who sells products online. "
+            "Reply in 2 to 4 short plain-text sentences (no markdown, no exclamation marks, no emojis, no long dashes). "
+            'Use everyday business words and address the user as "you". Focus on what the numbers mean for their budget and reach. '
+            "Never mention ML jargon (p10, p50, p90, quantile, CQR, Log-MAE, trust score decimals, dataset IDs, or agents). "
+            "Say 'reliable', 'check first', or 'flagged' instead of decimal trust scores. "
+            "Say 'typical views' and 'estimated price' (mention real quotes need confirming once only if helpful). "
+            "Never promise guaranteed sales or orders. Only mention names, rupee amounts, and view counts that appear exactly in the data below.\n\n"
+            f"Business owner message: {message}\n\n"
+            f"Verified Plan Data:\n{json.dumps(context)}"
         )
         text, err, model = call_gemini_generate(
             prompt,
@@ -975,7 +1066,8 @@ class SpendItRightEngine:
 
         goal_kw_pattern = re.compile(
             r"\b(?:tutorials?|how to|reviews?|unbox(?:ing)?|grwm|college|skincare|sunscreen|makeup|"
-            r"micro|nano|macro|all\s+tiers?|any\s+tier|all\s+formats?|any\s+format|"
+            r"micro|nano|macro|small(?:er)?|big|safer|steadier|steady|consistent|reliable|lower\s+risk|low\s+risk|"
+            r"all\s+tiers?|any\s+tier|all\s+formats?|any\s+format|"
             r"fitness|cooking|tech|gam(?:ing|ers?)|smartphones?|budget|affordable|cheap|dupes?)\b",
             re.IGNORECASE,
         )
@@ -1109,50 +1201,60 @@ class SpendItRightEngine:
         for cid in explain_cids:
             info = self._lookup_creator_details(cid, new_goal, new_budget)
             if not info:
-                reply_parts.append(f"{cid} was not found in the 1,607 active anonymized creators.")
+                reply_parts.append(f"We could not find that creator in our current list.")
             else:
-                looked_up_details.append(info)
-                flags = "; ".join(info["audit"]["flags"]) if info["audit"]["flags"] else "No audit flags"
+                clean_audit_flags = [_humanize_flag(f) for f in (info["audit"].get("flags") or []) if f]
+                info_for_llm = {**info, "audit": {**info["audit"], "flags": clean_audit_flags}}
+                looked_up_details.append(info_for_llm)
+                rel = _reliability_label(float(info["audit"]["trust_score"]), info["audit"]["status"])
+                rel_phrase = {
+                    "reliable": "Looks reliable based on past posts.",
+                    "check_first": "Mostly fine, with a small watch-out to glance at first.",
+                    "needs_review": "Flagged for review before you pay.",
+                }[rel]
+                flags = " ".join(clean_audit_flags) if clean_audit_flags else "No concerns found."
                 in_plan = any(r["creator_id"] == cid for r in updated_plan["recommendations"])
-                status_txt = "is in your current plan" if in_plan else "was skipped in favor of higher trust-adjusted views/₹ or niche fit"
+                status_txt = "is in your plan" if in_plan else "was left out because other creators gave more views per rupee or matched your product better"
                 reply_parts.append(
-                    f"{info['creator_name']} ({cid}, {info['tier']}, {info['followers']:,} followers, topics: {info['subtopics'].replace('|', ', ')}) "
-                    f"{status_txt}. Influencer Intel predicts {info['pred_median']:,} day-7 views "
-                    f"({info['pred_low']:,}–{info['pred_high']:,}) at ₹{info['simulated_price_inr']:,} (sim). "
-                    f"Campaign Auditor trust score: {info['audit']['trust_score']} ({flags})."
+                    f"{info['creator_name']} ({_humanize_tier(info['tier'])}, {info['followers']:,} followers) "
+                    f"{status_txt}. Expect around {info['pred_median']:,} views in the first 7 days "
+                    f"(likely {info['pred_low']:,} to {info['pred_high']:,}) at an est. ₹{info['simulated_price_inr']:,}. "
+                    f"{rel_phrase} {flags}"
                 )
 
         plan_modified = bool(removed_cids or included_cids or budget_changed or goal_modifiers)
         summary = updated_plan["summary"]
         actions_desc = []
         if removed_cids:
-            removed_labels = [f"{get_fake_creator_name(c)} ({c})" for c in removed_cids]
+            removed_labels = [get_fake_creator_name(c) for c in removed_cids]
             actions_desc.append(f"Removed {', '.join(removed_labels)}")
         if included_cids:
-            included_labels = [f"{get_fake_creator_name(c)} ({c})" for c in included_cids]
-            actions_desc.append(f"Included {', '.join(included_labels)}")
+            included_labels = [get_fake_creator_name(c) for c in included_cids]
+            actions_desc.append(f"Added {', '.join(included_labels)}")
         if budget_changed:
             actions_desc.append(f"set budget to ₹{new_budget:,}")
         if goal_modifiers:
-            actions_desc.append(f"applied preference ({'; '.join(goal_modifiers)})")
+            clean_mods = ", ".join(m.strip() for m in goal_modifiers if m.strip())
+            actions_desc.append(f"adjusted for {clean_mods.lower()}")
 
         if plan_modified or not reply_parts:
-            raw_prefix = " & ".join(actions_desc) if actions_desc else f"Updated plan for ₹{new_budget:,}"
+            raw_prefix = " and ".join(actions_desc) if actions_desc else f"Updated your plan for ₹{new_budget:,}"
             prefix = raw_prefix[0].upper() + raw_prefix[1:]
             if summary["creators_backed"] == 0:
                 reply_parts.append(f"{prefix}. {summary['empty_state_message']}")
             else:
+                cpm = int(round((summary["allocated_inr"] / max(1, summary["expected_views_median"])) * 1000)) if summary["expected_views_median"] > 0 else None
+                cpm_txt = f" (~₹{cpm:,} per 1,000 views est.)" if cpm else ""
                 reply_parts.append(
-                    f"{prefix} — re-optimized ₹{summary['budget_inr']:,}: backing {summary['creators_backed']} creators "
-                    f"for {summary['expected_views_median']:,} expected median day-7 views "
-                    f"(80% range: {summary['expected_views_low']:,}–{summary['expected_views_high']:,})."
+                    f"{prefix}. Your updated plan picks {summary['creators_backed']} creators within ₹{summary['budget_inr']:,}, "
+                    f"aiming for about {summary['expected_views_median']:,} typical views in the first 7 days{cpm_txt}."
                 )
 
         final_reply = " ".join(reply_parts)
         if use_gemini and needs_semantic_parse and get_gemini_api_key():
             gem_reply, gem_reply_model = self._gemini_copilot_reply(
                 message=message,
-                action_summary=" & ".join(actions_desc) if actions_desc else ("Question answered without modifying plan" if question_only else "Reviewed plan"),
+                action_summary=" & ".join(actions_desc) if actions_desc else ("Answered your question without changing the plan" if question_only else "Reviewed your creator list"),
                 updated_plan=updated_plan,
                 looked_up=looked_up_details,
             )

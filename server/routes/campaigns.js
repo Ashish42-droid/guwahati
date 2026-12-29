@@ -18,7 +18,7 @@ async function callML(endpoint, options = {}) {
     } catch {
       // keep raw text
     }
-    const err = new Error(detail || `Python ML service error (${res.status})`);
+    const err = new Error(detail || `The scoring service ran into a problem (code ${res.status}).`);
     err.status = res.status >= 400 && res.status < 500 ? res.status : 502;
     throw err;
   }
@@ -26,10 +26,10 @@ async function callML(endpoint, options = {}) {
 }
 
 function makeTitle(goalText, budget) {
-  const clean = goalText.replace(/^(we are|we're|i want to|help me)\s+/i, "").trim();
-  const short = clean.length > 44 ? `${clean.slice(0, 44)}...` : clean;
+  const clean = goalText.replace(/^(we are|we're|i am|i'm|i want to|help me)\s+/i, "").replace(/\.$/, "").trim();
+  const short = clean.length > 42 ? `${clean.slice(0, 42).trim()}...` : clean;
   const lakh = (budget / 100000).toFixed(budget % 100000 === 0 ? 0 : 1);
-  return `${short} (₹${lakh}L)`;
+  return `${short.charAt(0).toUpperCase()}${short.slice(1)} (₹${lakh}L)`;
 }
 
 router.get("/validation", async (req, res) => {
@@ -67,7 +67,7 @@ router.get("/campaigns", async (_req, res) => {
 router.get("/campaigns/:id", async (req, res) => {
   try {
     const item = await CampaignStore.getById(req.params.id);
-    if (!item) return res.status(404).json({ error: "Campaign not found" });
+    if (!item) return res.status(404).json({ error: "We could not find that plan." });
     res.json(item);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -78,7 +78,7 @@ router.post("/campaigns", async (req, res) => {
   try {
     const { goal, budget_inr } = req.body;
     if (!goal || !goal.trim()) {
-      return res.status(400).json({ error: "Campaign goal is required" });
+      return res.status(400).json({ error: "Tell us your product and budget first." });
     }
     const plan = await callML("/api/plan", {
       method: "POST",
@@ -89,7 +89,7 @@ router.post("/campaigns", async (req, res) => {
     const clarify = plan.parsed_goal.clarifying_question;
     const introReply = clarify
       ? clarify
-      : `Built initial plan v1 for ₹${summary.budget_inr.toLocaleString("en-IN")}: backing ${summary.creators_backed} verified creators for ${summary.expected_views_median.toLocaleString("en-IN")} expected median day-7 views (80% CQR range: ${summary.expected_views_low.toLocaleString("en-IN")}–${summary.expected_views_high.toLocaleString("en-IN")}).`;
+      : `Your first plan is ready for ₹${summary.budget_inr.toLocaleString("en-IN")}. It picks ${summary.creators_backed} checked creators, aiming for roughly ${summary.expected_views_median.toLocaleString("en-IN")} typical views in the first 7 days across all posts. Prices shown are estimates until you confirm real quotes.`;
 
     const campaign = await CampaignStore.create({
       title: makeTitle(goal.trim(), summary.budget_inr),
@@ -100,7 +100,7 @@ router.post("/campaigns", async (req, res) => {
       revisions: [
         {
           version: 1,
-          label: "Initial Plan",
+          label: "First plan",
           budget_inr: summary.budget_inr,
           allocated_inr: summary.allocated_inr,
           creators_backed: summary.creators_backed,
@@ -124,10 +124,10 @@ router.post("/campaigns/:id/pushback", async (req, res) => {
   try {
     const { message } = req.body;
     if (!message || !message.trim()) {
-      return res.status(400).json({ error: "Message is required" });
+      return res.status(400).json({ error: "Type what you want to change or ask first." });
     }
     const existing = await CampaignStore.getById(req.params.id);
-    if (!existing) return res.status(404).json({ error: "Campaign not found" });
+    if (!existing) return res.status(404).json({ error: "We could not find that plan." });
 
     const mlResp = await callML("/api/pushback", {
       method: "POST",
@@ -183,11 +183,11 @@ router.post("/campaigns/:id/approve", async (req, res) => {
       doc.approved_at = new Date().toISOString();
       doc.messages.push({
         role: "copilot",
-        text: `Plan approved and locked at ₹${doc.current_plan.summary.allocated_inr.toLocaleString("en-IN")} across ${doc.current_plan.summary.creators_backed} creators.`,
+        text: `Plan approved at ~₹${doc.current_plan.summary.allocated_inr.toLocaleString("en-IN")} est. spend across ${doc.current_plan.summary.creators_backed} creators. Download the spreadsheet or copy the outreach checklist to get started.`,
         action: "approved",
       });
     });
-    if (!updated) return res.status(404).json({ error: "Campaign not found" });
+    if (!updated) return res.status(404).json({ error: "We could not find that plan." });
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: err.message });

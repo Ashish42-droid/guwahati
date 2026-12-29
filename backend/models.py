@@ -286,25 +286,33 @@ class CampaignAuditorModel:
             # Suspicious engagement pattern: very high engagement rate with abnormally low comments (possible bot likes)
             if med_eng > eng_p95 and comment_to_like < 0.012:
                 flags.append(
-                    f"Skewed engagement ({med_eng:.1%} eng rate vs {eng_mean:.1%} median, but only {comment_to_like:.2%} comment/like ratio)"
+                    f"Unusually high likes ({med_eng:.0%} reaction rate) with very few comments. Check recent comments for real buyers before paying."
                 )
                 trust_score -= 0.40
             elif med_eng > eng_p95 * 1.4:
-                flags.append(f"Unusually high engagement rate ({med_eng:.1%} vs {eng_mean:.1%} median)")
+                flags.append(
+                    f"Reactions are far above normal ({med_eng:.0%} vs. {eng_mean:.0%} typical). Glance at recent posts before booking."
+                )
                 trust_score -= 0.25
 
             # Extreme reach volatility
             if log_std > 1.35:
-                flags.append(f"Highly volatile reach (log-view std={log_std:.2f}; relies on rare viral spikes)")
+                flags.append(
+                    "Hit-or-miss views: some videos stay quiet while a few spike high. Best paired with steadier creators."
+                )
                 trust_score -= 0.25
 
             # Ad saturation / brand fit concern
             if ad_ratio > 0.30:
-                flags.append(f"High sponsored/ad saturation ({ad_ratio:.0%} of prior posts marked as ads)")
+                flags.append(
+                    f"Posts lots of paid ads (about {round(ad_ratio * 10)} in 10 videos are sponsored), so shoppers may scroll past."
+                )
                 trust_score -= 0.20
 
             if ai_ratio > 0.35:
-                flags.append(f"High AI-generated post share ({ai_ratio:.0%})")
+                flags.append(
+                    f"Uses lots of AI-made clips (about {round(ai_ratio * 10)} in 10 posts), which may feel less personal for buyers."
+                )
                 trust_score -= 0.15
 
             trust_score = max(0.20, round(trust_score, 2))

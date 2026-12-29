@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RotateCcw, AlertTriangle, ShieldCheck, ArrowUpRight } from "lucide-react";
-import { fmtInr, fmtViewsCompact, getTrustReason } from "../utils/format";
+import { fmtInr, fmtViewsCompact, getCreatorDisplayName, getTrustReason } from "../utils/format";
 
 function detectWebGL() {
   try {
@@ -37,21 +37,21 @@ function Portfolio2DFallback({ points, selectedId, onSelectCreator }) {
   return (
     <div className="surface-card p-4 space-y-3">
       <div className="text-xs text-[#475569]">
-        WebGL is unavailable in this browser — showing 2D price vs. p10–p90 views chart.
+        Your browser cannot show the 3D view. Here is a flat chart of estimated price vs. likely views for one post.
       </div>
       <svg
         viewBox="0 0 660 340"
         className="w-full h-auto bg-[#F4F6F9] rounded-lg border border-[#DCE2EA]"
         role="img"
-        aria-label="2D scatter plot of creator simulated price versus predicted day-7 views range"
+        aria-label="Chart comparing estimated creator price (not a real quote) with likely views in the first 7 days for one post"
       >
         <line x1="56" y1="300" x2="630" y2="300" stroke="#94A3B8" strokeWidth="1" />
         <line x1="56" y1="35" x2="56" y2="300" stroke="#94A3B8" strokeWidth="1" />
         <text x="340" y="328" textAnchor="middle" fontSize="11" fill="#334155">
-          Simulated price (₹)
+          Estimated price (₹, not a real quote)
         </text>
         <text x="18" y="170" textAnchor="middle" fontSize="11" fill="#334155" transform="rotate(-90 18 170)">
-          Views (p10–p90)
+          Likely range of views
         </text>
 
         {points.map((p) => {
@@ -271,17 +271,17 @@ export default function Portfolio3DView({
     const axisAnchors = [
       {
         id: "x",
-        text: isNarrow ? "X: Price (₹)" : `X: Simulated price (to ${fmtInr(bounds.maxPrice)})`,
+        text: isNarrow ? "X: Est. price (₹)" : `X: Estimated price, not a real quote (up to ${fmtInr(bounds.maxPrice)})`,
         pos: new THREE.Vector3(AXIS_LEN, 0.1, 0),
       },
       {
         id: "y",
-        text: isNarrow ? "Y: Views (p10–p90)" : "Y: p50 views & p10–p90 bar",
+        text: isNarrow ? "Y: Likely views" : "Y: Typical views and likely range",
         pos: new THREE.Vector3(0, AXIS_LEN + 0.25, 0),
       },
       {
         id: "z",
-        text: isNarrow ? "Z: Trust" : "Z: Trust score (0.2–1.0)",
+        text: isNarrow ? "Z: Trust" : "Z: Trust score (0.2 to 1.0)",
         pos: new THREE.Vector3(0, 0.1, AXIS_LEN),
       },
     ];
@@ -386,7 +386,7 @@ export default function Portfolio3DView({
   if (!points.length) {
     return (
       <div className="max-w-4xl mx-auto surface-card p-6 text-xs text-[#475569]">
-        Build or select a campaign plan first to explore creators in 3D.
+        Create or open a plan first to view your creator list in 3D.
       </div>
     );
   }
@@ -397,10 +397,10 @@ export default function Portfolio3DView({
     <div className="max-w-5xl mx-auto space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A]">Explore portfolio in 3D</h1>
+          <h1 className="text-xl font-semibold text-[#0F172A]">View your creator list in 3D</h1>
           <p className="text-xs text-[#475569] mt-0.5">
-            Simulated price (X) vs. predicted p50 views with p10–p90 vertical bar (Y) vs. trust
-            score (Z).
+            Compare estimated price (not a real quote), typical views and likely range for one
+            post, and trust score (how reliable past numbers look).
           </p>
         </div>
 
@@ -411,7 +411,7 @@ export default function Portfolio3DView({
             className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#EEF2F6] border border-[#DCE2EA] text-xs font-medium text-[#0F172A] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Reset camera</span>
+            <span>Reset view</span>
           </button>
         )}
       </div>
@@ -420,15 +420,15 @@ export default function Portfolio3DView({
       <div className="flex flex-wrap items-center gap-4 text-xs text-[#334155]">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A8A]" aria-hidden="true" />
-          <span>Backed sphere ({recommendations.length})</span>
+          <span>In your list ({recommendations.length}, circle)</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 bg-[#64748B]" aria-hidden="true" />
-          <span>Skipped cube (budget/ROI)</span>
+          <span>Left out for cost or fit (square)</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rotate-45 bg-[#DC2626]" aria-hidden="true" />
-          <span>Audit flagged diamond</span>
+          <span>Flagged in creator check (diamond)</span>
         </span>
       </div>
 
@@ -460,13 +460,8 @@ export default function Portfolio3DView({
           {activeCreator && (
             <div className="absolute left-3 right-3 bottom-3 sm:left-auto sm:right-3 sm:w-80 rounded-xl bg-white border border-[#DCE2EA] p-3 text-xs space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#0F172A]">
-                  {activeCreator.creator_name || activeCreator.creator_id}
-                  {activeCreator.creator_name && (
-                    <span className="ml-1.5 text-[11px] font-mono-code font-normal text-[#64748B]">
-                      {activeCreator.creator_id}
-                    </span>
-                  )}
+                <span className="font-semibold text-[#0F172A]" title={activeCreator.creator_id}>
+                  {getCreatorDisplayName(activeCreator)}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${
@@ -486,21 +481,22 @@ export default function Portfolio3DView({
                     {activeCreator._group === "flagged"
                       ? "Flagged"
                       : activeCreator._group === "backed"
-                      ? "Backed"
-                      : "Skipped"}
+                      ? "In your list"
+                      : "Left out"}
                   </span>
                 </span>
               </div>
 
               <div className="text-[#334155] tabular-nums">
-                {fmtInr(activeCreator.simulated_price_inr)} (sim.) · p50{" "}
-                <strong>{fmtViewsCompact(activeCreator.pred_median)}</strong> (p10{" "}
-                {fmtViewsCompact(activeCreator.pred_low)} – p90{" "}
-                {fmtViewsCompact(activeCreator.pred_high)})
+                {fmtInr(activeCreator.simulated_price_inr)} estimated (not a real quote). Typical
+                views <strong>{fmtViewsCompact(activeCreator.pred_median)}</strong>. Likely range{" "}
+                {fmtViewsCompact(activeCreator.pred_low)} to{" "}
+                {fmtViewsCompact(activeCreator.pred_high)} (one post).
               </div>
 
               <div className="text-[11px] text-[#475569]">
-                Trust {activeCreator.trust_score?.toFixed(2)} · {getTrustReason(activeCreator)}
+                Trust score {activeCreator.trust_score?.toFixed(2)} (how reliable past numbers
+                look): {getTrustReason(activeCreator)}
               </div>
 
               {onOpenCreator && (
@@ -509,7 +505,7 @@ export default function Portfolio3DView({
                   onClick={() => onOpenCreator(activeCreator)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3A8A] hover:underline cursor-pointer pt-0.5"
                 >
-                  <span>Open in plan</span>
+                  <span>Open in your creator list</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
@@ -521,7 +517,7 @@ export default function Portfolio3DView({
       {/* Keyboard-accessible creator selector strip (never requires mouse drag) */}
       <div className="surface-card p-3 space-y-2">
         <div className="text-xs font-medium text-[#334155]">
-          Inspect creator via keyboard
+          Select a creator with your keyboard
         </div>
         <div className="flex flex-wrap gap-1.5">
           {points.map((p) => (
@@ -535,7 +531,7 @@ export default function Portfolio3DView({
                   : "bg-[#F4F6F9] border-[#DCE2EA] text-[#334155] hover:border-[#B8C4D4]"
               }`}
             >
-              {p.creator_name || p.creator_id}
+              {getCreatorDisplayName(p)}
             </button>
           ))}
         </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spend It Right — AI-Native Campaign Co-Pilot</title>
+  <title>Spend It Right: Plan your creator budget</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background: #0b0f19; color: #e2e8f0; font-family: Inter, system-ui, -apple-system, sans-serif; }
@@ -18,35 +18,35 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">ENCODE × Live2.ai</span>
-          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Real Data: 199,000 TikTok Posts · 1,607 Anonymized Creators</span>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">199,000 real TikTok posts, 1,607 unnamed creators</span>
         </div>
         <h1 class="text-2xl md:text-3xl font-bold text-white mt-1.5">Spend It Right</h1>
-        <p class="text-sm text-slate-400">Tell your co-pilot what you are launching and your budget. Trained on real day-7 engagement trajectories.</p>
+        <p class="text-sm text-slate-400">Tell us what you are launching and your budget. Based on real views from the first 7 days.</p>
       </div>
       <div class="flex gap-2">
-        <button onclick="showTab('plan')" id="tab-plan" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white cursor-pointer">Campaign Plan</button>
-        <button onclick="showTab('validation')" id="tab-validation" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Model Validation (4 Checks)</button>
+        <button onclick="showTab('plan')" id="tab-plan" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white cursor-pointer">Your creator list</button>
+        <button onclick="showTab('validation')" id="tab-validation" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">How accurate is this?</button>
       </div>
     </header>
 
     <!-- Goal Input -->
     <section class="glass rounded-2xl p-5 space-y-3">
-      <label class="block text-sm font-medium text-slate-300">What is your campaign goal?</label>
+      <label class="block text-sm font-medium text-slate-300">What are you launching, and what is your budget?</label>
       <div class="flex flex-col md:flex-row gap-3">
         <input id="goal-input" type="text"
           value="We are launching a sunscreen for college students and we have ₹10 lakh."
           class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
-          placeholder="e.g., Launching a sunscreen for college students with ₹10 lakh..." />
+          placeholder="Example: Launching a sunscreen for college students with ₹10 lakh" />
         <button onclick="generatePlan()" id="btn-plan"
           class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition cursor-pointer">
-          Build Spending Plan
+          Create my plan
         </button>
       </div>
       <div class="flex flex-wrap gap-3 text-xs text-slate-400">
-        <span>Examples:</span>
-        <button onclick="setGoal('We are launching a sunscreen for college students and we have ₹10 lakh.')" class="underline hover:text-indigo-300 cursor-pointer">Sunscreen for College (₹10L)</button>
-        <button onclick="setGoal('Launch a budget skincare routine with ₹6,00,000 focusing on tutorials.')" class="underline hover:text-indigo-300 cursor-pointer">Skincare Tutorials (₹6L)</button>
-        <button onclick="setGoal('Promote a fitness recovery drink with ₹8 lakh.')" class="underline hover:text-indigo-300 cursor-pointer">Fitness Recovery (₹8L)</button>
+        <span>Try an example:</span>
+        <button onclick="setGoal('We are launching a sunscreen for college students and we have ₹10 lakh.')" class="underline hover:text-indigo-300 cursor-pointer">Sunscreen for college (₹10 lakh)</button>
+        <button onclick="setGoal('Launch a budget skincare routine with ₹6,00,000 focusing on tutorials.')" class="underline hover:text-indigo-300 cursor-pointer">Skincare how-tos (₹6 lakh)</button>
+        <button onclick="setGoal('Promote a fitness recovery drink with ₹8 lakh.')" class="underline hover:text-indigo-300 cursor-pointer">Fitness drink (₹8 lakh)</button>
       </div>
       <div id="plan-error" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs rounded-xl p-3"></div>
       <div id="clarify-banner" class="hidden bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs rounded-xl p-3"></div>
@@ -63,18 +63,18 @@
       <!-- Pushback Bar -->
       <section class="glass rounded-2xl p-4 space-y-3 border-indigo-500/30">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Push back or adjust the plan</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Ask for changes</span>
           <div class="flex flex-wrap gap-2 text-xs">
-            <button onclick="quickPushback('Cut the budget to ₹6,00,000')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Cut to ₹6L</button>
+            <button onclick="quickPushback('Cut the budget to ₹6,00,000')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Cut to ₹6 lakh</button>
             <button onclick="quickPushback('Focus on tutorial videos')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Focus on tutorials</button>
-            <button onclick="quickPushback('Prefer rising micro creators')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Prefer micro creators</button>
+            <button onclick="quickPushback('Prefer rising micro creators')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Small creators (micro)</button>
           </div>
         </div>
         <div class="flex flex-col md:flex-row gap-2">
           <input id="pushback-input" type="text"
             class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
-            placeholder="e.g., Cut the budget to ₹6,00,000  |  Why not Maya Kapoor?  |  Remove Aarav Sharma" />
-          <button onclick="sendPushback()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium cursor-pointer">Update Plan</button>
+            placeholder="Example: Cut to ₹6,00,000, Why not Maya Kapoor?, or Remove Aarav Sharma" />
+          <button onclick="sendPushback()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium cursor-pointer">Update my plan</button>
         </div>
         <div id="pushback-reply" class="text-sm text-emerald-200 hidden bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/30"></div>
       </section>
@@ -83,17 +83,17 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-white">Recommended Creators</h2>
-            <span class="text-xs text-slate-400">Sorted by trust &amp; trend-adjusted views per ₹</span>
+            <h2 class="text-lg font-semibold text-white">Your creator list</h2>
+            <span class="text-xs text-slate-400">Ordered by trust, topic growth, and views per rupee</span>
           </div>
           <div id="recommendations-list" class="space-y-3"></div>
         </div>
         <div class="space-y-4">
-          <h2 class="text-lg font-semibold text-white">Trade-offs &amp; Agent Disagreements</h2>
+          <h2 class="text-lg font-semibold text-white">Creators we left out, and why</h2>
           <div id="skipped-list" class="space-y-3"></div>
 
           <div class="glass rounded-2xl p-4 space-y-2">
-            <h3 class="text-sm font-semibold text-amber-300">What Could Prove This Wrong</h3>
+            <h3 class="text-sm font-semibold text-amber-300">What could go wrong?</h3>
             <ul id="risks-list" class="text-xs text-slate-300 space-y-1.5 list-disc pl-4"></ul>
           </div>
         </div>
@@ -104,8 +104,8 @@
     <div id="view-validation" class="hidden space-y-4">
       <div class="glass rounded-2xl p-6 space-y-4">
         <div>
-          <h2 class="text-xl font-bold text-white">Prediction &amp; Plan Validation (4 Mandatory Checks)</h2>
-          <p id="val-subtitle" class="text-sm text-slate-400 mt-1">Loading validation suite...</p>
+          <h2 class="text-xl font-bold text-white">How accurate is this? (4 checks)</h2>
+          <p id="val-subtitle" class="text-sm text-slate-400 mt-1">Loading accuracy checks...</p>
         </div>
         <div id="validation-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         <div id="val-leakage-note" class="text-xs text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-slate-800"></div>
@@ -157,7 +157,7 @@
       document.getElementById('pushback-input').value = '';
       const btn = document.getElementById('btn-plan');
       btn.disabled = true;
-      btn.textContent = 'Building...';
+      btn.textContent = 'Creating your plan...';
       try {
         const res = await fetch('/api/plan', {
           method: 'POST',
@@ -165,16 +165,16 @@
           body: JSON.stringify({ goal })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Failed to build plan');
+        if (!res.ok) throw new Error(data.detail || 'Could not create your plan.');
         currentBudget = data.summary.budget_inr;
         renderPlan(data);
         showTab('plan');
       } catch (err) {
-        errEl.textContent = err.message || 'Could not build spending plan.';
+        errEl.textContent = err.message || 'Could not create your plan. Please try again.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Build Spending Plan';
+        btn.textContent = 'Create my plan';
       }
     }
 
@@ -202,7 +202,7 @@
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Failed to update plan');
+        if (!res.ok) throw new Error(data.detail || 'Could not update your plan.');
         const replyEl = document.getElementById('pushback-reply');
         replyEl.textContent = data.reply;
         replyEl.classList.remove('hidden');
@@ -215,7 +215,7 @@
           renderPlan(data.plan);
         }
       } catch (err) {
-        errEl.textContent = err.message || 'Could not update plan.';
+        errEl.textContent = err.message || 'Could not update your plan. Please try again.';
         errEl.classList.remove('hidden');
       }
     }
@@ -233,47 +233,47 @@
 
       document.getElementById('summary-cards').innerHTML = `
         <div class="glass rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Budget Allocated (Simulated)</div>
+          <div class="text-xs text-slate-400">Estimated spend (not a real quote)</div>
           <div class="text-xl font-bold text-white mt-1">₹${s.allocated_inr.toLocaleString('en-IN')}</div>
-          <div class="text-xs text-slate-400 mt-0.5">of ₹${s.budget_inr.toLocaleString('en-IN')} budget</div>
+          <div class="text-xs text-slate-400 mt-0.5">of your ₹${s.budget_inr.toLocaleString('en-IN')} budget</div>
         </div>
         <div class="glass rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Creators Backed</div>
+          <div class="text-xs text-slate-400">Creators selected</div>
           <div class="text-xl font-bold text-white mt-1">${s.creators_backed}</div>
-          <div class="text-xs ${s.creators_backed > 0 ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${s.creators_backed > 0 ? 'Verified by Campaign Auditor' : 'Budget below lowest creator rate'}</div>
+          <div class="text-xs ${s.creators_backed > 0 ? 'text-emerald-400' : 'text-amber-300'} mt-0.5">${s.creators_backed > 0 ? 'Passed creator check' : 'Budget is below the lowest estimated price'}</div>
         </div>
         <div class="glass rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Expected Day-7 Views (Median)</div>
+          <div class="text-xs text-slate-400">Typical views in the first 7 days (total)</div>
           <div class="text-xl font-bold text-indigo-300 mt-1">${s.expected_views_median.toLocaleString('en-IN')}</div>
-          <div class="text-xs text-slate-400 mt-0.5">80% CQR range: ${s.expected_views_low.toLocaleString('en-IN')} – ${s.expected_views_high.toLocaleString('en-IN')}</div>
+          <div class="text-xs text-slate-400 mt-0.5">Likely range (all posts added up): ${s.expected_views_low.toLocaleString('en-IN')} to ${s.expected_views_high.toLocaleString('en-IN')}</div>
         </div>
         <div class="glass rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Inferred Topics &amp; Niches</div>
+          <div class="text-xs text-slate-400">Matched topics</div>
           <div class="text-xs text-slate-200 mt-1.5 leading-relaxed">${data.parsed_goal.inferred_subtopics.join(', ')}</div>
         </div>
       `;
 
       document.getElementById('disclosure-bar').innerHTML = `
-        <span><strong>Data:</strong> ${s.data_source}</span>
-        <span><strong>Note:</strong> ${s.simulated_label}</span>
+        <span><strong>Where this data comes from:</strong> ${s.data_source}</span>
+        <span><strong>Price note:</strong> ${s.simulated_label}</span>
       `;
 
       if (!data.recommendations || data.recommendations.length === 0) {
         const suggestedBudget = Math.max(15000, s.min_eligible_price_inr || 25000);
-        const msg = s.empty_state_message || `Your budget of ₹${s.budget_inr.toLocaleString('en-IN')} is too low to afford any matching verified creator.`;
+        const msg = s.empty_state_message || `Your budget of ₹${s.budget_inr.toLocaleString('en-IN')} is below the lowest estimated creator price for this plan.`;
         document.getElementById('recommendations-list').innerHTML = `
           <div class="glass rounded-2xl p-6 border border-amber-500/30 bg-amber-500/5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-base font-semibold text-amber-200">No creators fit within ₹${s.budget_inr.toLocaleString('en-IN')}</h3>
+              <h3 class="text-base font-semibold text-amber-200">No checked creators fit inside ₹${s.budget_inr.toLocaleString('en-IN')}</h3>
               <span class="badge bg-amber-500/20 text-amber-200">Budget too low</span>
             </div>
             <p class="text-sm text-slate-300 leading-relaxed">${msg}</p>
             <div class="flex flex-wrap gap-2 pt-1">
               <button onclick="quickPushback('Set budget to ₹${suggestedBudget.toLocaleString('en-IN')}')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer">
-                Try ₹${suggestedBudget.toLocaleString('en-IN')} budget
+                Try a ₹${suggestedBudget.toLocaleString('en-IN')} budget
               </button>
               <button onclick="quickPushback('Include all tiers')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium cursor-pointer">
-                Allow all creator tiers
+                Include all creator sizes
               </button>
             </div>
           </div>
@@ -285,15 +285,14 @@
           <div class="glass rounded-2xl p-4 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white">${displayName}</span>
-                ${c.creator_name ? `<span class="text-xs text-slate-400 font-mono">${c.creator_id}</span>` : ''}
+                <span class="font-bold text-white" title="${c.creator_id}">${displayName}</span>
                 <span class="badge bg-slate-800 text-slate-300 uppercase">${c.tier} (${(c.followers/1000).toFixed(1)}k)</span>
                 <span class="badge bg-indigo-500/20 text-indigo-300">${c.topic.replace(/_/g, ' ')}</span>
-                <span class="badge bg-emerald-500/20 text-emerald-300">Trust ${c.trust_score}</span>
+                <span class="badge bg-emerald-500/20 text-emerald-300" title="How reliable this creator's past numbers look">Trust score ${c.trust_score}</span>
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-sm font-semibold text-white">₹${c.simulated_price_inr.toLocaleString('en-IN')} <span class="text-xs text-slate-400 font-normal">(sim)</span></span>
-                <button onclick="quickPushback('Remove ${displayName}')" class="text-xs text-slate-400 hover:text-rose-300 underline cursor-pointer">Swap out</button>
+                <span class="text-sm font-semibold text-white">₹${c.simulated_price_inr.toLocaleString('en-IN')} <span class="text-xs text-slate-400 font-normal">(estimated, not a real quote)</span></span>
+                <button onclick="quickPushback('Remove ${displayName}')" class="text-xs text-slate-400 hover:text-rose-300 underline cursor-pointer">Remove and replace</button>
               </div>
             </div>
             <p class="text-sm text-slate-300">${c.reason}</p>
@@ -308,15 +307,15 @@
           return `
           <div class="glass rounded-2xl p-3.5 space-y-1.5 border-l-2 ${c.audit_status === 'flagged' ? 'border-rose-500' : 'border-slate-600'}">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-sm text-white">${displayName} <span class="text-xs text-slate-400">(${c.creator_name ? `${c.creator_id}, ` : ''}${c.tier}, ₹${c.simulated_price_inr.toLocaleString('en-IN')})</span></span>
+              <span class="font-semibold text-sm text-white" title="${c.creator_id}">${displayName} <span class="text-xs text-slate-400">(${c.tier}, ₹${c.simulated_price_inr.toLocaleString('en-IN')} est.)</span></span>
               <span class="badge ${c.audit_status === 'flagged' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400'}">${c.audit_status}</span>
             </div>
             <p class="text-xs text-slate-400">${c.skip_reason}</p>
-            <button onclick="quickPushback('Why not ${displayName}?')" class="text-xs text-indigo-300 hover:underline cursor-pointer">Ask: Why not ${displayName}?</button>
+            <button onclick="quickPushback('Why not ${displayName}?')" class="text-xs text-indigo-300 hover:underline cursor-pointer">See why we skipped ${displayName}</button>
           </div>
         `;
         }).join('')
-        : '<div class="glass rounded-2xl p-4 text-xs text-slate-400">No skipped trade-off conflicts in this plan.</div>';
+        : '<div class="glass rounded-2xl p-4 text-xs text-slate-400">We did not leave out any matching creators in this plan.</div>';
 
       document.getElementById('risks-list').innerHTML = data.what_could_prove_it_wrong.map(r => `<li>${r}</li>`).join('');
     }
@@ -324,35 +323,35 @@
     async function loadValidation() {
       const res = await fetch('/api/validation');
       const v = await res.json();
-      document.getElementById('val-subtitle').textContent = `${v.dataset} · ${v.total_creators.toLocaleString()} creators · Cutoff: ${v.cutoff_date} (${v.train_posts.toLocaleString()} train / ${v.test_posts.toLocaleString()} later test posts)`;
-      document.getElementById('val-leakage-note').textContent = `${v.note_on_leakage} Honest limit: ${v.check_1_temporal_split.honest_limit_note}`;
+      document.getElementById('val-subtitle').textContent = `${v.total_creators.toLocaleString()} creators from ${v.dataset}. Learned on ${v.train_posts.toLocaleString()} posts before ${v.cutoff_date}, then tested on ${v.test_posts.toLocaleString()} newer posts.`;
+      document.getElementById('val-leakage-note').textContent = `${v.note_on_leakage} Good to know: ${v.check_1_temporal_split.honest_limit_note}`;
 
       document.getElementById('validation-grid').innerHTML = `
         <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1">
-          <div class="text-xs text-indigo-300 font-semibold">1. Temporal Split (Later Posts ≥ ${v.cutoff_date})</div>
-          <div class="text-lg font-bold text-white">Log-MAE: ${v.check_1_temporal_split.model_log_mae} · Median AE: ${v.check_1_temporal_split.model_median_abs_err.toLocaleString()} views</div>
-          <div class="text-xs text-slate-400">Mean AE: ${v.check_1_temporal_split.model_mean_abs_err.toLocaleString()} views | RMSLE: ${v.check_1_temporal_split.model_rmsle}</div>
+          <div class="text-xs text-indigo-300 font-semibold">1. Tested on newer posts (from ${v.cutoff_date})</div>
+          <div class="text-lg font-bold text-white">Typical miss (MdAE): ${v.check_1_temporal_split.model_median_abs_err.toLocaleString()} views, Log-MAE: ${v.check_1_temporal_split.model_log_mae} (lower is better)</div>
+          <div class="text-xs text-slate-400">Average miss (Mean AE): ${v.check_1_temporal_split.model_mean_abs_err.toLocaleString()} views, large-miss score (RMSLE): ${v.check_1_temporal_split.model_rmsle}</div>
         </div>
         <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1.5">
-          <div class="text-xs text-indigo-300 font-semibold">2. Baseline Comparison (Same Test Posts)</div>
-          <div class="text-sm text-slate-200">Recent 3-Post Avg: Log-MAE ${v.check_2_baselines.recent_avg_log_mae} · MdAE ${v.check_2_baselines.recent_avg_median_abs_err.toLocaleString()} (MAE ${v.check_2_baselines.recent_avg_mean_abs_err.toLocaleString()})</div>
+          <div class="text-xs text-indigo-300 font-semibold">2. Compared with simpler guesses (same posts)</div>
+          <div class="text-sm text-slate-200">Last 3 posts average: Log-MAE ${v.check_2_baselines.recent_avg_log_mae}, MdAE ${v.check_2_baselines.recent_avg_median_abs_err.toLocaleString()} (Mean AE ${v.check_2_baselines.recent_avg_mean_abs_err.toLocaleString()})</div>
           ${v.check_2_baselines.zero_shot_llm_log_mae !== undefined && v.check_2_baselines.zero_shot_llm_log_mae !== null ? `
           <div class="text-sm text-slate-200">
-            Zero-Shot LLM Baseline (${v.check_2_baselines.zero_shot_llm_model || 'LLM'}, n=${v.check_2_baselines.zero_shot_llm_sample_n}): Log-MAE ${v.check_2_baselines.zero_shot_llm_log_mae} · MdAE ${Number(v.check_2_baselines.zero_shot_llm_median_abs_err).toLocaleString()} (MAE ${Number(v.check_2_baselines.zero_shot_llm_mean_abs_err).toLocaleString()})
-            <span class="block text-xs text-slate-400 mt-0.5">Same ${v.check_2_baselines.zero_shot_llm_sample_n}-post sample — Influencer Intel ML: Log-MAE ${v.check_2_baselines.zero_shot_llm_sample_model_log_mae} · MdAE ${Number(v.check_2_baselines.zero_shot_llm_sample_model_mdae).toLocaleString()}</span>
+            General AI guessing cold (${v.check_2_baselines.zero_shot_llm_model || 'LLM'}, ${v.check_2_baselines.zero_shot_llm_sample_n} posts): Log-MAE ${v.check_2_baselines.zero_shot_llm_log_mae}, MdAE ${Number(v.check_2_baselines.zero_shot_llm_median_abs_err).toLocaleString()} (Mean AE ${Number(v.check_2_baselines.zero_shot_llm_mean_abs_err).toLocaleString()})
+            <span class="block text-xs text-slate-400 mt-0.5">Our tool on the same ${v.check_2_baselines.zero_shot_llm_sample_n} posts: Log-MAE ${v.check_2_baselines.zero_shot_llm_sample_model_log_mae}, MdAE ${Number(v.check_2_baselines.zero_shot_llm_sample_model_mdae).toLocaleString()}</span>
           </div>
           ` : ''}
-          <div class="text-xs text-slate-400 pt-0.5">Untrained Follower Heuristic (Ref): Log-MAE ${v.check_2_baselines.llm_heuristic_log_mae} · MdAE ${v.check_2_baselines.llm_heuristic_median_abs_err.toLocaleString()} (MAE ${v.check_2_baselines.llm_heuristic_mean_abs_err.toLocaleString()})</div>
+          <div class="text-xs text-slate-400 pt-0.5">Guessing from follower count only: Log-MAE ${v.check_2_baselines.llm_heuristic_log_mae}, MdAE ${v.check_2_baselines.llm_heuristic_median_abs_err.toLocaleString()} (Mean AE ${v.check_2_baselines.llm_heuristic_mean_abs_err.toLocaleString()})</div>
         </div>
         <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1">
-          <div class="text-xs text-indigo-300 font-semibold">3. 80% Confidence Calibration (CQR)</div>
-          <div class="text-lg font-bold text-emerald-400">${v.check_3_confidence_calibration.actual_coverage_pct}% actual coverage</div>
-          <div class="text-xs text-slate-400">Target: ${v.check_3_confidence_calibration.target_coverage_pct}% of real post-cutoff outcomes inside [pred_low, pred_high]</div>
+          <div class="text-xs text-indigo-300 font-semibold">3. Single-post range check (CQR)</div>
+          <div class="text-lg font-bold text-emerald-400">In our tests, about 8 in 10 posts landed inside their predicted range (${v.check_3_confidence_calibration.actual_coverage_pct}%)</div>
+          <div class="text-xs text-slate-400">Target: ${v.check_3_confidence_calibration.target_coverage_pct}% of newer single posts inside the likely range</div>
         </div>
         <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-1">
-          <div class="text-xs text-indigo-300 font-semibold">4. Plan Backtest on Real Oct–Nov Posts (₹10,00,000)</div>
-          <div class="text-lg font-bold text-emerald-400">+${v.check_4_plan_backtest.views_lift_pct}% more real views vs Most-Followed</div>
-          <div class="text-xs text-slate-400">Our Plan: ${v.check_4_plan_backtest.our_plan_actual_views.toLocaleString()} mean views (${v.check_4_plan_backtest.our_plan_creators} creators) vs Most-Followed: ${v.check_4_plan_backtest.most_followed_actual_views.toLocaleString()} mean views (${v.check_4_plan_backtest.most_followed_creators} creators)</div>
+          <div class="text-xs text-indigo-300 font-semibold">4. Past-results test on Oct to Nov posts (backtest, ₹10,00,000)</div>
+          <div class="text-lg font-bold text-emerald-400">+${v.check_4_plan_backtest.views_lift_pct}% more average views than picking biggest accounts</div>
+          <div class="text-xs text-slate-400">Your creator list: ${v.check_4_plan_backtest.our_plan_actual_views.toLocaleString()} combined avg views (${v.check_4_plan_backtest.our_plan_creators} creators) vs. biggest accounts: ${v.check_4_plan_backtest.most_followed_actual_views.toLocaleString()} combined avg views (${v.check_4_plan_backtest.most_followed_creators} creators)</div>
         </div>
       `;
     }

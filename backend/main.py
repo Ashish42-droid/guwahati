@@ -77,7 +77,7 @@ def _load_or_build() -> tuple[SpendItRightEngine, dict]:
     return runtime_obj, val_obj
 
 
-app = FastAPI(title="Spend It Right — Python ML Microservice")
+app = FastAPI(title="Spend It Right: Creator scoring service")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -169,7 +169,7 @@ def run_llm_baseline(force: bool = Query(default=True)):
     if not get_gemini_api_key():
         raise HTTPException(
             status_code=400,
-            detail="GEMINI_API_KEY is not configured in .env. Paste your key into .env first.",
+            detail="GEMINI_API_KEY is missing from .env. Add your key there first to run this test.",
         )
     try:
         updated = refresh_llm_baseline(engine, validation_cache, force=force)

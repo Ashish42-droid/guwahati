@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, RefreshCw, ShieldAlert, TrendingUp } from "lucide-react";
 import RibbonCanvas from "./RibbonCanvas";
 
-const STAGE_STEPS = ["Goal", "Agents", "Plan"];
+const STAGE_STEPS = ["Brief", "Checks", "List"];
 
 export default function HeroStage({
   goalInput,
@@ -64,13 +64,13 @@ export default function HeroStage({
             </div>
 
             <h1 className="font-display text-[clamp(44px,5.3vw,78px)] leading-[0.98] text-[#0c1229] max-w-[11ch]">
-              Know which creators actually earn the spend.
+              See where your creator budget goes before you pay.
             </h1>
 
             <p className="text-[16px] md:text-[17px] leading-[1.6] text-[#565b69] max-w-[38ch]">
-              Describe your launch and INR budget in plain English. Trained quantile ML predicts
-              day-7 views with honest 80% uncertainty bounds—and resolves agent conflicts before you
-              commit.
+              Tell us what you are launching and how much you want to spend. We check past post
+              views in the first 7 days, show a likely range for each post, and flag risky creators
+              before you spend a rupee.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -79,7 +79,7 @@ export default function HeroStage({
                 onClick={onOpenWorkspace}
                 className="btn-primary inline-flex items-center gap-2 px-6 h-[52px] rounded-[14px] text-[15px] font-medium cursor-pointer"
               >
-                <span>Open Campaign Co-Pilot</span>
+                <span>Create my plan</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
@@ -87,12 +87,12 @@ export default function HeroStage({
                 href="#features"
                 className="btn-secondary inline-flex items-center gap-2 px-5 h-[52px] rounded-[14px] text-[15px] font-medium"
               >
-                See how the checks work
+                See what we check
               </a>
             </div>
 
             <p className="text-[13px] text-[#6b707c]">
-              199,000 real TikTok posts · Creator IDs anonymized · INR rate cards simulated.
+              199,000 real TikTok posts. Real account names hidden. Prices in INR are estimated (not real quotes).
             </p>
           </div>
 
@@ -103,16 +103,15 @@ export default function HeroStage({
             className="lg:min-h-[82svh] flex flex-col justify-center py-6 space-y-4"
           >
             <span className="text-xs font-semibold uppercase tracking-widest text-[#2446c7]">
-              02 · Multi-Agent Scoring
+              02. Three checks on every creator
             </span>
             <h2 className="font-display text-[clamp(34px,3.8vw,54px)] leading-[1.03] text-[#0c1229] max-w-[13ch]">
-              See what’s verified, and what’s flagged.
+              See who passed, and who we left out.
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#565b69] max-w-[38ch]">
-              Trend Scout tracks rising subtopics, Influencer Intel predicts calibrated{" "}
-              <span className="font-mono-code text-sm text-[#1d2130]">p10–p50–p90</span> ranges,
-              and Campaign Auditor flags skewed engagement or viral-only spikes—settling
-              disagreements in the open.
+              Trending topics shows what people are watching more. Our view checker estimates
+              typical views and a likely range for each post. Creator check flags suspicious likes
+              or views that swing a lot from post to post. When they disagree, we show you why.
             </p>
           </div>
 
@@ -123,16 +122,16 @@ export default function HeroStage({
             className="lg:min-h-[78svh] flex flex-col justify-center py-6 space-y-4"
           >
             <span className="text-xs font-semibold uppercase tracking-widest text-[#2446c7]">
-              03 · Conversational Pushback
+              03. Ask for changes
             </span>
             <h2 className="font-display text-[clamp(34px,3.8vw,54px)] leading-[1.03] text-[#0c1229] max-w-[13ch]">
-              Challenge any pick. Lock with proof.
+              Question any pick. Change it in plain words.
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#565b69] max-w-[38ch]">
-              Ask <em>“Cut to ₹6,00,000”</em>, <em>“Why not Creator_0042?”</em>, or swap creators
-              in one click. Every revision (<span className="font-mono-code text-sm">v1</span>,{" "}
-              <span className="font-mono-code text-sm">v2</span>…) recalculates ROI and confidence
-              live, ready for CSV export or sign-off.
+              Type <em>“Cut to ₹6,00,000”</em>, <em>“Why not Dev Nair?”</em>, or remove a creator
+              in one click. Each change saves a new version (<span className="font-mono-code text-sm">v1</span>,{" "}
+              <span className="font-mono-code text-sm">v2</span>) and updates your costs and likely
+              views right away. Download your list as a CSV when you are ready.
             </p>
           </div>
         </div>
@@ -154,16 +153,16 @@ export default function HeroStage({
               <div className="px-5 py-3.5 border-b border-[#e3e1d9] flex items-center justify-between gap-2 bg-white">
                 <span className="text-[13px] font-medium text-[#565b69]">
                   {activeBeat === 0
-                    ? "New campaign brief"
+                    ? "Your brief"
                     : activeBeat === 1
-                    ? "Agent conflict & CQR audit"
-                    : "Plan revision v2"}
+                    ? "Checks and views"
+                    : "Updated plan (v2)"}
                 </span>
 
                 <div
                   className="flex items-center gap-1.5 text-[12px]"
                   role="tablist"
-                  aria-label="Preview stage steps"
+                  aria-label="Preview steps"
                 >
                   {STAGE_STEPS.map((label, i) => (
                     <React.Fragment key={label}>
@@ -195,15 +194,15 @@ export default function HeroStage({
                 {activeBeat === 0 && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs text-[#6b707c]">
-                      <span>Brand manager brief</span>
+                      <span>Your brief</span>
                       <span className="font-mono-code text-[11px] px-2 py-0.5 rounded-full bg-[#e9edfb] text-[#2446c7]">
-                        No search forms
+                        No messy filters
                       </span>
                     </div>
 
                     <div className="rounded-xl bg-[#f7f6f1] border border-[#e3e1d9] p-3.5 space-y-2.5">
                       <label htmlFor="hero-goal-input" className="sr-only">
-                        Describe your campaign goal and budget
+                        Describe your product and budget
                       </label>
                       <textarea
                         id="hero-goal-input"
@@ -211,12 +210,12 @@ export default function HeroStage({
                         value={goalInput}
                         onChange={(e) => onChangeGoal(e.target.value)}
                         onKeyDown={handleHeroKeyDown}
-                        placeholder="Launching a sunscreen for college students with ₹10 lakh..."
+                        placeholder="Launching a sunscreen for college students with ₹10 lakh"
                         className="w-full bg-transparent text-[14px] leading-relaxed text-[#1d2130] placeholder:text-[#6b707c] resize-none focus:outline-none"
                       />
                       <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#e3e1d9]">
                         <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#e4f1e8] text-[#1f7548] font-medium">
-                          sunscreen · +4.8%/wk
+                          sunscreen, +4.8% a week
                         </span>
                         <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#e9edfb] text-[#2446c7] font-medium">
                           college audience
@@ -250,11 +249,11 @@ export default function HeroStage({
                         {creating ? (
                           <>
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                            <span>Running ML Engine...</span>
+                            <span>Creating your plan...</span>
                           </>
                         ) : (
                           <>
-                            <span>Analyse brief</span>
+                            <span>Create my plan</span>
                             <kbd className="hidden sm:inline-block font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-white/20 text-white">
                               Ctrl ↵
                             </kbd>
@@ -263,7 +262,7 @@ export default function HeroStage({
                       </button>
 
                       <span className="text-[12px] text-[#6b707c]">
-                        1,607 creators scored in &lt;100ms
+                        Checks 1,607 creators in under a second
                       </span>
                     </div>
                   </div>
@@ -273,39 +272,39 @@ export default function HeroStage({
                   <div className="space-y-4">
                     <div className="grid grid-cols-3 gap-2">
                       <div className="rounded-xl bg-[#e4f1e8] p-2.5">
-                        <div className="text-[11px] text-[#1f7548] font-medium">Verified</div>
+                        <div className="text-[11px] text-[#1f7548] font-medium">Passed checks</div>
                         <div className="font-mono-code text-lg font-semibold text-[#1f7548] tabular-nums">
                           9 picks
                         </div>
                       </div>
                       <div className="rounded-xl bg-[#f7ecda] p-2.5">
-                        <div className="text-[11px] text-[#94570a] font-medium">80% Range</div>
+                        <div className="text-[11px] text-[#94570a] font-medium">Likely range (total)</div>
                         <div className="font-mono-code text-sm font-semibold text-[#94570a] mt-1 tabular-nums">
-                          620k–2.1M
+                          620k to 2.1M
                         </div>
                       </div>
                       <div className="rounded-xl bg-[#f8e3e5] p-2.5">
                         <div className="text-[11px] text-[#ae3443] font-medium">Flagged</div>
                         <div className="font-mono-code text-lg font-semibold text-[#ae3443] tabular-nums">
-                          3 skipped
+                          3 left out
                         </div>
                       </div>
                     </div>
 
                     <div className="rounded-xl border border-[#e3e1d9] bg-[#f7f6f1] p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-code font-semibold text-[#0c1229]">
-                          Creator_0418 · micro · 38k
+                        <span className="font-semibold text-[#0c1229]">
+                          Ezra Kapoor, small, 38k
                         </span>
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1f7548] bg-[#e4f1e8] px-2 py-0.5 rounded-full">
-                          <TrendingUp className="w-3 h-3" aria-hidden="true" /> +4.8%/wk
+                          <TrendingUp className="w-3 h-3" aria-hidden="true" /> +4.8% a week
                         </span>
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between font-mono-code text-[11px] text-[#565b69] tabular-nums">
-                          <span>p10 42k</span>
-                          <span className="text-[#2446c7] font-semibold">p50 118k views</span>
-                          <span>p90 290k</span>
+                          <span>Low 42k</span>
+                          <span className="text-[#2446c7] font-semibold">Typical 118k views</span>
+                          <span>High 290k</span>
                         </div>
                         <div className="relative h-2 rounded-full bg-[#e5e4dc] overflow-hidden">
                           <div
@@ -323,10 +322,11 @@ export default function HeroStage({
                     <div className="rounded-xl border border-[#f8e3e5] bg-[#f8e3e5]/45 p-3 flex items-start gap-2.5 text-xs">
                       <ShieldAlert className="w-4 h-4 text-[#ae3443] shrink-0 mt-0.5" aria-hidden="true" />
                       <div>
-                        <span className="font-semibold text-[#ae3443]">Agent Disagreement:</span>{" "}
+                        <span className="font-semibold text-[#ae3443]">Creators we left out, and why:</span>{" "}
                         <span className="text-[#1d2130]">
-                          Creator_0105 rides trending skincare (+5.1%/wk) but Campaign Auditor
-                          flagged skewed engagement. Coordinator skipped automatically.
+                          Sia Luthra posts in rising skincare (+5.1% a week), but Creator check found
+                          lots of likes with very few comments. We left this creator out so you can
+                          review them first.
                         </span>
                       </div>
                     </div>
@@ -337,16 +337,16 @@ export default function HeroStage({
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-mono-code px-2 py-0.5 rounded bg-[#e9edfb] text-[#2446c7] font-medium">
-                        v1 → v2 · Cut to ₹6,00,000
+                        v1 to v2: Cut to ₹6,00,000
                       </span>
                       <span className="text-[#1f7548] font-medium inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Re-optimized
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Updated
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-[11px] text-[#565b69] tabular-nums">
-                        <span>Allocated ₹5,94,000 / ₹6,00,000</span>
+                        <span>Estimated spend ₹5,94,000 of ₹6,00,000</span>
                         <span className="font-mono-code text-[#0c1229]">6 creators</span>
                       </div>
                       <div className="h-2.5 rounded-full bg-[#eeede6] flex gap-0.5 overflow-hidden p-0.5">
@@ -362,12 +362,12 @@ export default function HeroStage({
                     <div className="rounded-xl bg-[#0c1229] text-white p-3.5 space-y-2 text-xs">
                       <div className="flex justify-end">
                         <span className="bg-[#2446c7] px-2.5 py-1.5 rounded-lg text-[11px]">
-                          Cut to ₹6,00,000 and prefer tutorials
+                          Cut to ₹6,00,000 and focus on tutorials
                         </span>
                       </div>
                       <div className="bg-white/10 border border-white/10 px-3 py-2 rounded-lg text-slate-200 leading-relaxed">
-                        Updated plan for ₹6,00,000: backing 6 tutorial-focused creators for
-                        894,200 expected median day-7 views.
+                        Updated your plan for ₹6,00,000. You get 6 tutorial creators with about
+                        894,200 typical views in the first 7 days.
                       </div>
                     </div>
 
@@ -377,10 +377,10 @@ export default function HeroStage({
                         onClick={onOpenWorkspace}
                         className="btn-primary px-4 h-9 rounded-[10px] text-xs font-medium cursor-pointer"
                       >
-                        Try live in Co-Pilot
+                        Try this in the planner
                       </button>
                       <span className="text-[11px] font-mono-code text-[#565b69]">
-                        CSV export · Lock &amp; Approve
+                        CSV or approve
                       </span>
                     </div>
                   </div>

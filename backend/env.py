@@ -155,7 +155,7 @@ def call_gemini_generate(
     """
     key = (api_key or get_gemini_api_key()).strip()
     if not key:
-        return None, "GEMINI_API_KEY is not configured in .env", ""
+        return None, "GEMINI_API_KEY is missing from .env.", ""
 
     model = (model_id or pick_gemini_model(key)).removeprefix("models/")
     explicit_override = bool(get_env_value("GEMINI_MODEL"))
@@ -199,18 +199,18 @@ def call_gemini_generate(
                         _MODEL_CACHE[key] = model
                         continue
 
-                last_err = f"Gemini HTTP {resp.status_code}: {err_detail[:240]}"
+                last_err = f"Could not reach Gemini (error {resp.status_code}): {err_detail[:240]}"
                 return None, last_err, model
 
             _MODEL_CACHE[key] = model
             body = resp.json()
             candidates = body.get("candidates") or []
             if not candidates:
-                return None, "Gemini returned no candidates", model
+                return None, "Gemini did not send back a reply. Try again.", model
             parts = candidates[0].get("content", {}).get("parts") or []
             text = "".join(p.get("text", "") for p in parts).strip()
             if not text:
-                return None, "Gemini returned empty text", model
+                return None, "Gemini sent back a blank reply. Try again.", model
             return text, None, model
         except Exception as exc:
             last_err = str(exc)
@@ -248,4 +248,4 @@ def call_gemini_json(
     try:
         return extract_json_payload(text), None, model
     except Exception as exc:
-        return None, f"Invalid Gemini JSON response: {exc}", model
+        return None, f"Could not read Gemini's reply: {exc}", model

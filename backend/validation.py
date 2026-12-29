@@ -60,7 +60,7 @@ def evaluate_zero_shot_llm_baseline(
     api_key = _get_gemini_api_key()
     if not api_key:
         if force:
-            raise RuntimeError("GEMINI_API_KEY is not set in .env")
+            raise RuntimeError("Add GEMINI_API_KEY to your .env file to run the AI guess test.")
         return None
 
     model_id = _pick_gemini_model(api_key)
@@ -140,7 +140,7 @@ def evaluate_zero_shot_llm_baseline(
     valid_idx = sorted(pred_map.keys())
     if not valid_idx:
         if force:
-            raise RuntimeError(last_error or "Gemini returned no valid zero-shot predictions")
+            raise RuntimeError(last_error or "The AI guess test did not return usable numbers. Please try again.")
         return None
 
     sub = sampled.iloc[valid_idx]
@@ -325,22 +325,22 @@ def run_validation_suite(
     fallback_pct = round(float(feat_df["used_same_day_fallback"].mean() * 100.0), 1)
 
     return {
-        "dataset": "lingbow/tiktok-video-engagement-200k (day-7 snapshots)",
+        "dataset": "lingbow/tiktok-video-engagement-200k (views in the first 7 days)",
         "total_creators": int(len(creators_df)),
         "cutoff_date": CUTOFF_DATE,
         "train_posts": int(len(train_df)),
         "test_posts": int(len(test_df)),
         "note_on_leakage": (
-            f"All model features use strictly prior post history and day-before creator_daily snapshots "
-            f"({fallback_pct}% first-day posts used same-day creator_daily fallback). "
-            f"Creator prices are simulated in INR; all engagement metrics (views/likes/comments/followers) are real."
+            f"Every estimate uses only older post history and follower counts from the day before posting "
+            f"({fallback_pct}% of first-day posts used same-day counts). "
+            f"Creator prices in INR are rough estimates from follower size; views, likes, comments, and followers are real."
         ),
         "check_1_temporal_split": {
             "model_log_mae": round(log_mae(y_true, y_med), 3),
             "model_rmsle": round(rmsle(y_true, y_med), 3),
             "model_median_abs_err": round(mdae(y_true, y_med), 0),
             "model_mean_abs_err": round(mae(y_true, y_med), 0),
-            "honest_limit_note": "Mean AE is dominated by rare >1M viral outliers; Log-MAE and Median AE better capture typical creator accuracy.",
+            "honest_limit_note": "A few viral posts over 1 million views pull the average up, so typical views give a fairer picture of everyday creator performance.",
         },
         "check_2_baselines": {
             "recent_avg_log_mae": round(log_mae(y_true, y_recent_avg), 3),

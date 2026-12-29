@@ -17,10 +17,10 @@ import {
 
 const TABS = [
   { id: "all", label: "All checks", targetIndex: 0 },
-  { id: "ml", label: "ML Engine", targetIndex: 0 },
-  { id: "audit", label: "Audit & Conflicts", targetIndex: 2 },
-  { id: "copilot", label: "Co-Pilot", targetIndex: 4 },
-  { id: "export", label: "Export", targetIndex: 7 },
+  { id: "ml", label: "Predictions", targetIndex: 0 },
+  { id: "audit", label: "Creator check", targetIndex: 2 },
+  { id: "copilot", label: "Changes", targetIndex: 4 },
+  { id: "export", label: "Download", targetIndex: 7 },
 ];
 
 const CARDS = [
@@ -32,18 +32,18 @@ const CARDS = [
     mid: "#0a583c",
     light: "#159462",
     glow: "#2bd18f",
-    title: "80% CQR intervals",
+    title: "Likely views for one post",
     caption:
-      "Every creator forecast carries conformalized low-to-high day-7 bounds calibrated on 57,427 held-out posts.",
+      "Every creator shows a low-to-high range for views in the first 7 days. In our tests, about 8 in 10 posts landed inside their predicted range.",
     demo: () => (
       <div className="rounded-2xl bg-white text-[#1d2130] p-4 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.45)] space-y-2.5">
-        <div className="text-[10.5px] font-medium text-[#6b707c]">Calibrated forecast</div>
+        <div className="text-[10.5px] font-medium text-[#6b707c]">One post forecast</div>
         <div className="text-sm font-semibold text-[#0c1229]">
-          118,000 median day-7 views
+          118,000 typical views in the first 7 days
         </div>
         <div className="rounded-xl bg-[#f5f3ed] border border-[#e9e5da] px-3 py-2.5 space-y-1.5">
           <div className="font-display text-[13.5px] leading-snug text-[#1d2130]">
-            “p10: 42,000 — p90: 290,000 views”
+            “Likely range: 42,000 to 290,000 views”
           </div>
           <div className="h-2 rounded-full bg-[#e5e1d6] overflow-hidden">
             <div className="fx anim-fill h-full rounded-full bg-gradient-to-r from-[#159462] to-[#2bd18f]" />
@@ -51,7 +51,7 @@ const CARDS = [
         </div>
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#1f7548] pt-0.5">
           <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>80.1% real coverage (target 80.0%)</span>
+          <span>80.1% landed inside their range (80.0% target)</span>
         </div>
       </div>
     ),
@@ -64,9 +64,9 @@ const CARDS = [
     mid: "#6d4309",
     light: "#aa6c12",
     glow: "#e69a28",
-    title: "Trend Scout",
+    title: "Trending topics",
     caption:
-      "Weekly momentum across 9 macro topics and 12 niche subtopics shifts budget toward rising demand.",
+      "Tracks which topics are gaining views each week so more of your budget goes toward growing interest.",
     demo: () => (
       <div className="space-y-3">
         <div className="font-display text-[22px] leading-none text-center text-white/95 tracking-tight">
@@ -74,9 +74,9 @@ const CARDS = [
         </div>
         <div className="space-y-2">
           {[
-            { tag: "sunscreen · +4.8%/wk", dots: 4 },
-            { tag: "skincare · +3.2%/wk", dots: 3 },
-            { tag: "tutorial · +2.4%/wk", dots: 3 },
+            { tag: "sunscreen, +4.8% a week", dots: 4 },
+            { tag: "skincare, +3.2% a week", dots: 3 },
+            { tag: "tutorial, +2.4% a week", dots: 3 },
           ].map((row) => (
             <div
               key={row.tag}
@@ -97,7 +97,7 @@ const CARDS = [
           ))}
         </div>
         <div className="text-center text-[11px] text-amber-100/85">
-          Measured on pre-cutoff weekly slopes
+          Based on earlier weekly post views
         </div>
       </div>
     ),
@@ -110,17 +110,17 @@ const CARDS = [
     mid: "#6e1c35",
     light: "#a63253",
     glow: "#e0567c",
-    title: "Campaign Auditor",
+    title: "Creator check",
     caption:
-      "Every candidate passes 5 trust checks before spending a rupee. Suspicious spikes get flagged cleanly.",
+      "We check every creator's past posts before suggesting them. Unusually skewed numbers get flagged for you.",
     demo: () => (
       <div className="space-y-1.5">
         {[
-          { label: "Creator_0418", status: "Verified", tone: "ok" },
-          { label: "Comment / Like", status: "Healthy", tone: "ok" },
-          { label: "Ad Saturation", status: "Moderate", tone: "warn" },
-          { label: "Creator_0105", status: "Flagged", tone: "bad" },
-          { label: "Trust Score 0.45", status: "Excluded", tone: "bad" },
+          { label: "Ezra Kapoor", status: "Passed", tone: "ok" },
+          { label: "Likes vs. comments", status: "Normal", tone: "ok" },
+          { label: "How often they post ads", status: "Medium", tone: "warn" },
+          { label: "Sia Luthra", status: "Flagged", tone: "bad" },
+          { label: "Trust score 0.45", status: "Left out", tone: "bad" },
         ].map((item) => (
           <div
             key={item.label}
@@ -173,17 +173,17 @@ const CARDS = [
     mid: "#0f3f72",
     light: "#1d6ab2",
     glow: "#4696e3",
-    title: "Conflict resolution",
+    title: "Creators we left out, and why",
     caption:
-      "When Trend Scout and Auditor disagree, the Coordinator surfaces every trade-off for one-tap review.",
+      "When a creator is in a hot topic but fails our check, we leave them out and tell you why.",
     demo: () => (
       <div className="space-y-2.5 overflow-hidden select-none">
         {[
-          { text: "Creator_0215", tag: "trend +3.8%", opacity: "opacity-35" },
-          { text: "skewed 0.3% comments", tag: "flagged", opacity: "opacity-55" },
-          { text: "Creator_1463", tag: "trust 0.60", opacity: "opacity-80" },
-          { text: "Why not Creator_1463?", tag: "inspect", opacity: "opacity-95" },
-          { text: "Re-allocate ₹1,14,000", tag: "verified", opacity: "opacity-95" },
+          { text: "Liam Nair", tag: "rising +3.8%", opacity: "opacity-35" },
+          { text: "few comments for its likes", tag: "flagged", opacity: "opacity-55" },
+          { text: "Sanya Thakur", tag: "trust 0.60", opacity: "opacity-80" },
+          { text: "Why not Sanya Thakur?", tag: "ask why", opacity: "opacity-95" },
+          { text: "Move ₹1,14,000", tag: "passed", opacity: "opacity-95" },
         ].map((line) => (
           <div
             key={line.text}
@@ -208,22 +208,22 @@ const CARDS = [
     mid: "#0d5956",
     light: "#188c86",
     glow: "#38bdb5",
-    title: "Live pushback",
+    title: "Ask for changes",
     caption:
-      "Adjust budgets, lock formats, or exclude creators in plain English—never touch a filter table.",
+      "Change your budget, ask for tutorials, or drop a creator in plain words. No filter tables needed.",
     demo: () => (
       <div className="rounded-2xl bg-white text-[#1d2130] p-3.5 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.45)] space-y-2.5 text-[11.5px]">
         <div className="flex justify-end">
           <span className="px-3 py-1.5 rounded-xl bg-[#0d5956] text-white font-medium">
-            Cut to ₹6,00,000 · Tutorials only
+            Cut to ₹6,00,000, tutorials only
           </span>
         </div>
         <div className="rounded-xl bg-[#f5f3ed] border border-[#e9e5da] px-3 py-2 text-[#1d2130] leading-relaxed">
-          Re-allocated to 6 verified tutorial creators (894k expected median views).
+          Updated to 6 checked tutorial creators (about 894k typical views in the first 7 days).
         </div>
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#0d5956]">
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Saved automatically as v2</span>
+          <span>Saved as version 2</span>
         </div>
       </div>
     ),
@@ -236,24 +236,24 @@ const CARDS = [
     mid: "#273556",
     light: "#3e5587",
     glow: "#6d89cc",
-    title: "Zero future leakage",
+    title: "No peeking at future results",
     caption:
-      "Every feature is shifted pre-post before 2024-10-01 and tested strictly on 57,427 later posts.",
+      "We only used data available before each post went up, then checked our guesses on 57,427 later posts.",
     demo: () => (
       <div className="rounded-2xl bg-white text-[#1d2130] p-3.5 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.45)] space-y-2">
         <div className="text-[10.5px] font-medium text-[#6b707c]">
-          Strictly pre-post features
+          Only past info used
         </div>
         <div className="h-[92px] overflow-hidden relative font-mono-code text-[11px] rounded-xl bg-[#f5f3ed] border border-[#e9e5da] px-3 py-2">
           <div className="fx anim-marquee space-y-2 text-[#1d2130]">
-            <div>hist_recent3_log_views.shift(1)</div>
-            <div>prior_followers (day - 1)</div>
-            <div>topic_momentum (rolling 3w)</div>
-            <div>cutoff &lt; 2024-10-01</div>
-            <div>hist_recent3_log_views.shift(1)</div>
-            <div>prior_followers (day - 1)</div>
-            <div>topic_momentum (rolling 3w)</div>
-            <div>cutoff &lt; 2024-10-01</div>
+            <div>Uses only older post views</div>
+            <div>Follower count from the day before</div>
+            <div>Topic growth from earlier 3 weeks</div>
+            <div>Tested on posts after Oct 1, 2024</div>
+            <div>Uses only older post views</div>
+            <div>Follower count from the day before</div>
+            <div>Topic growth from earlier 3 weeks</div>
+            <div>Tested on posts after Oct 1, 2024</div>
           </div>
         </div>
       </div>
@@ -267,9 +267,9 @@ const CARDS = [
     mid: "#432668",
     light: "#6a3fa1",
     glow: "#9c6fe3",
-    title: "Revisions & shortcuts",
+    title: "Compare versions",
     caption:
-      "Compare v1 vs. v2 revisions side by side or launch briefs instantly with Ctrl+Enter.",
+      "Switch between v1 and v2 anytime. Press Ctrl+Enter to create a plan fast.",
     demo: () => (
       <div className="space-y-2.5">
         <div className="rounded-2xl bg-white text-[#1d2130] p-3.5 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2 text-xs">
@@ -284,8 +284,8 @@ const CARDS = [
           </span>
         </div>
         <div className="rounded-xl bg-white/15 border border-white/20 px-3.5 py-2 text-[11px] text-purple-100 flex items-center justify-between">
-          <span>Full audit trail preserved</span>
-          <span className="font-mono-code">MongoDB / JSON</span>
+          <span>Every past version saved</span>
+          <span className="font-mono-code">Saved locally</span>
         </div>
       </div>
     ),
@@ -299,22 +299,22 @@ const CARDS = [
     mid: "#f3f0e8",
     light: "#ffffff",
     glow: "#2446c7",
-    title: "Ready-to-share CSV",
+    title: "Download your list",
     caption:
-      "Approve and lock the final portfolio, then export creator IDs, intervals, and INR splits.",
+      "Approve your creator list, then download a spreadsheet with estimated prices and likely views.",
     demo: () => (
       <div className="rounded-2xl bg-white border border-[#e3e1d9] p-4 shadow-[0_14px_30px_-16px_rgba(12,18,41,0.2)] -rotate-1 text-[#1d2130] space-y-2 text-[11.5px] font-mono-code">
         <div className="flex justify-between text-[#565b69] border-b border-[#f0ede4] pb-1.5">
-          <span>creator_id</span>
-          <span>p50 · INR</span>
+          <span>Creator</span>
+          <span>Typical views, est.</span>
         </div>
         <div className="flex justify-between font-medium">
-          <span>Creator_0418</span>
-          <span className="text-[#1f7548]">118k · ₹48,500</span>
+          <span>Ezra Kapoor</span>
+          <span className="text-[#1f7548]">118k, ₹48,500 est.</span>
         </div>
         <div className="flex justify-between font-medium">
-          <span>Creator_0192</span>
-          <span className="text-[#1f7548]">96k · ₹39,000</span>
+          <span>Caleb Dhingra</span>
+          <span className="text-[#1f7548]">96k, ₹39,000 est.</span>
         </div>
       </div>
     ),
@@ -367,17 +367,17 @@ export default function FeatureCarousel({ onOpenWorkspace }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6" data-reveal>
           <div className="space-y-3">
             <span className="text-xs font-semibold uppercase tracking-widest text-[#2446c7]">
-              Built-in Intelligence
+              What we check for you
             </span>
             <h2 className="font-display text-[clamp(34px,4.2vw,56px)] leading-[1.02] text-[#0c1229]">
-              Every rupee backed by a check.
+              Every rupee checked before you spend it.
             </h2>
           </div>
 
           <div
             className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#f4f3ee] border border-[#e3e1d9] self-start overflow-x-auto no-scrollbar max-w-full"
             role="tablist"
-            aria-label="Capability categories"
+            aria-label="Check categories"
           >
             {TABS.map((t) => (
               <button
@@ -464,7 +464,7 @@ export default function FeatureCarousel({ onOpenWorkspace }) {
                   <button
                     type="button"
                     onClick={onOpenWorkspace}
-                    aria-label={`Try ${card.title} in Co-Pilot`}
+                    aria-label={`Open ${card.title} in the planner`}
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors cursor-pointer ${
                       card.paperish
                         ? "bg-white/80 hover:bg-white border-[#d9d4c7] text-[#0c1229]"
@@ -498,7 +498,7 @@ export default function FeatureCarousel({ onOpenWorkspace }) {
           onClick={onOpenWorkspace}
           className="inline-flex items-center gap-2 text-sm font-medium text-[#2446c7] hover:text-[#1b379f] transition-colors cursor-pointer"
         >
-          <span>Try it on a live campaign brief</span>
+          <span>Try it with your own budget</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
 
@@ -506,7 +506,7 @@ export default function FeatureCarousel({ onOpenWorkspace }) {
           <button
             type="button"
             onClick={() => scrollStep(-1)}
-            aria-label="Previous capability cards"
+            aria-label="Previous cards"
             className="w-10 h-10 rounded-full bg-white hover:bg-[#f7f6f1] border border-[#e3e1d9] shadow-xs flex items-center justify-center text-[#0c1229] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -514,7 +514,7 @@ export default function FeatureCarousel({ onOpenWorkspace }) {
           <button
             type="button"
             onClick={() => scrollStep(1)}
-            aria-label="Next capability cards"
+            aria-label="Next cards"
             className="w-10 h-10 rounded-full bg-white hover:bg-[#f7f6f1] border border-[#e3e1d9] shadow-xs flex items-center justify-center text-[#0c1229] transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
