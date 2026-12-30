@@ -46,7 +46,29 @@ Evaluated strictly on **57,427 held-out real posts** (`2024-10-01` to `2024-11-0
 
 ---
 
-## Run Locally (Full MERN + Python Stack)
+## Run Locally (Single Command)
+
+From the repository root, run:
+
+```bash
+npm start
+```
+
+That single command automatically:
+- Creates `.env` from `.env.example` if missing (`GEMINI_API_KEY` is optional; deterministic ML works without it)
+- Creates `.venv` and installs Python dependencies from `requirements.txt` if needed
+- Installs `server/` and `client/` npm packages if missing
+- Builds the React UI (`client/dist`) when missing or out of date
+- Downloads the dataset & caches the trained ML models in `data/` on first run
+- Starts the Python ML service (`:8000`) and Express gateway (`:5000`), serving the full website at **`http://localhost:5000`**
+- Stops all services cleanly on `Ctrl+C`
+
+Other helpful root commands:
+- `npm run dev` — Run with Vite hot reload at `http://localhost:5173` (proxying `/api` to `:5000`)
+- `npm run setup` — Install dependencies and build the UI without starting servers
+- `node scripts/start.js --rebuild` — Force rebuilding `client/dist` before starting
+
+### Manual Setup (Alternative)
 
 ```bash
 # 1. Configure Environment (.env)
