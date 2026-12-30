@@ -121,7 +121,7 @@ export function fmtInr(n) {
 
 export function fmtInrShort(n) {
   if (typeof n !== "number" || Number.isNaN(n)) return "₹0";
-  if (n >= 10_000_000) return `₹${(n / 10_000_000).toFixed(n % 10_000_000 === 0 ? 0 : 1)} Cr`;
+  if (n >= 10_000_000) return `₹${(n / 10_000_000).toFixed(n % 10_000_000 === 0 ? 0 : 1)}Cr`;
   if (n >= 100_000) return `₹${(n / 100_000).toFixed(n % 100_000 === 0 ? 0 : 1)}L`;
   if (n >= 1_000) return `₹${Math.round(n / 1_000)}k`;
   return `₹${Math.round(n)}`;
@@ -225,14 +225,14 @@ export function fmtCampaignTitle(title, budgetInr) {
   const s = String(title || "").trim();
   if (!s) return "Untitled plan";
   let out = s.charAt(0).toUpperCase() + s.slice(1);
-  if (typeof budgetInr === "number" && budgetInr > 0) {
+  if (typeof budgetInr === "number" && budgetInr >= 0) {
     const badge = fmtInrShort(budgetInr);
     if (/\(₹[\d.,]+\s*(?:L|k|Cr)?\)\s*$/i.test(out)) {
       out = out.replace(/\(₹[\d.,]+\s*(?:L|k|Cr)?\)\s*$/i, `(${badge})`);
     }
   } else {
-    // Fallback when budgetInr isn't passed: convert rounded sub-lakh "(₹0.xL)" to thousands.
-    out = out.replace(/\(₹(0\.\d+)L\)/i, (_, val) => {
+    // Fallback when budgetInr isn't passed: convert rounded sub-lakh "(₹0.xL)" to thousands and >=₹1Cr to crores.
+    out = out.replace(/\(₹([\d.]+)L\)/i, (_, val) => {
       const rupees = Math.round(parseFloat(val) * 100_000);
       return `(${fmtInrShort(rupees)})`;
     });

@@ -287,15 +287,18 @@ class SpendItRightEngine:
     @staticmethod
     def _extract_budget(text: str) -> int | None:
         clean = re.sub(r"creator[_\s-]?\d{1,4}", " ", text.lower())
+        crore_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:crores?|crs?)\b", clean)
+        if crore_match:
+            return int(round(float(crore_match.group(1)) * 10_000_000))
         lakh_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:lakh|lac|l\b)", clean)
         if lakh_match:
-            return int(float(lakh_match.group(1)) * 100_000)
+            return int(round(float(lakh_match.group(1)) * 100_000))
         k_match = re.search(
             r"(?:₹\s*|budget(?:\s+(?:is|of|to|=|:))?\s+|cut(?:\s+(?:the\s+)?budget)?\s+to\s+|set(?:\s+(?:the\s+)?budget)?\s+to\s+|to\s+)(\d+(?:\.\d+)?)\s*k\b",
             clean,
         )
         if k_match:
-            return int(float(k_match.group(1)) * 1_000)
+            return int(round(float(k_match.group(1)) * 1_000))
         rupee_match = re.search(r"₹\s*(\d[\d,]{2,})", clean)
         if rupee_match:
             return int(rupee_match.group(1).replace(",", ""))
@@ -304,6 +307,15 @@ class SpendItRightEngine:
             val = int(num_match.group(1).replace(",", ""))
             if val not in (2024, 2025, 2026):
                 return val
+        zero_match = re.search(
+            r"(?:₹|\brs\.?|\binr)\s*0+(?:\.0+)?\b"
+            r"|\b0+(?:\.0+)?\s*(?:rupees?|rs\.?|inr)\b"
+            r"|\b(?:zero|no)\s+budget\b"
+            r"|\bbudget(?:\s+(?:is|of|to|=|:|at))?\s+0+(?:\.0+)?\b",
+            clean,
+        )
+        if zero_match:
+            return 0
         return None
 
     def _gemini_parse_goal(
@@ -396,7 +408,7 @@ class SpendItRightEngine:
             text,
         )
         niche_text = re.sub(
-            r"(?:₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:lakh|lac|l|k))?|\b\d+(?:\.\d+)?\s*(?:lakh|lac|l|k)\b|\b\d[\d,]{3,}\b)\s+budget\b",
+            r"(?:₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:crores?|crs?|lakh|lac|l|k))?|\b\d+(?:\.\d+)?\s*(?:crores?|crs?|lakh|lac|l|k)\b|\b\d[\d,]{3,}\b|\b(?:zero|no))\s+budget\b",
             " ",
             niche_text,
         )
@@ -1033,34 +1045,44 @@ class SpendItRightEngine:
         new_budget = current_budget
         budget_changed = False
 
-        # 1. Extract explicit "swap out X for Y" / "replace X with Y" pairs first (supporting fake names & IDs)
+        def _apply_creator_action(cid: str, action: str) -> None:
+            if action == "explain":
+                if cid not in explain_cids:
+                    explain_cids.append(cid)
+            elif action == "remove":
+                if cid not in excl:
+                    excl.append(cid)
+                if cid in incl:
+                    incl.remove(cid)
+                if cid in included_cids:
+                    included_cids.remove(cid)
+                if cid not in removed_cids:
+                    removed_cids.append(cid)
+            elif action == "include":
+                if cid not in incl:
+                    incl.append(cid)
+                if cid in excl:
+                    excl.remove(cid)
+                if cid in removed_cids:
+                    removed_cids.remove(cid)
+                if cid not in included_cids:
+                    included_cids.append(cid)
+
+        # 1. Normalize creator display names to canonical IDs and split into ordered clauses
         normalized_message = self._normalize_creator_mentions(message)
-        remaining = normalized_message
         swap_pattern = re.compile(
             r"(?:swap(?:\s+out)?|replace)\s+creator[_\s-]?(\d{1,4})\s+(?:for|with)\s+creator[_\s-]?(\d{1,4})",
             re.IGNORECASE,
         )
-        for m in swap_pattern.finditer(normalized_message):
-            out_cid = f"Creator_{int(m.group(1)):04d}"
-            in_cid = f"Creator_{int(m.group(2)):04d}"
-            if out_cid not in excl:
-                excl.append(out_cid)
-            if out_cid in incl:
-                incl.remove(out_cid)
-            if out_cid not in removed_cids:
-                removed_cids.append(out_cid)
-            if in_cid not in incl:
-                incl.append(in_cid)
-            if in_cid in excl:
-                excl.remove(in_cid)
-            if in_cid not in included_cids:
-                included_cids.append(in_cid)
-        remaining = swap_pattern.sub(" ; ", remaining)
-
-        # 2. Split into independent clauses while preserving commas/dots inside numbers
+        action_token_pattern = re.compile(
+            r"\b(?:why\s+not|explain|why\s+skip|why\s+wasn't|why\s+was|"
+            r"remove|drop|exclude|swap(?:\s+out)?|skip|without|reject|don't\s+use|dont\s+use|not(?=\s+creator)|no(?=\s+creator)|"
+            r"include|add|keep|bring\s+back|force|use)\b",
+            re.IGNORECASE,
+        )
         clauses = [
             c.strip()
-            for c in re.split(r"[?!;\n|]+|(?<!\d)[.,](?!\d)|\b(?:and|then|also|plus)\b", remaining, flags=re.IGNORECASE)
+            for c in re.split(r"[?!;\n|]+|(?<!\d)[.,](?!\d)|\b(?:and|then|also|plus)\b", normalized_message, flags=re.IGNORECASE)
             if c.strip()
         ]
 
@@ -1075,40 +1097,49 @@ class SpendItRightEngine:
         include_kws = ["include", "add", "keep", "bring back", "force", "use "]
         explain_kws = ["why not", "explain", "why skip", "why wasn't", "why was"]
 
+        def _classify_action_token(tok: str) -> str:
+            t = re.sub(r"\s+", " ", tok.lower()).strip()
+            if any(k.strip() == t for k in explain_kws):
+                return "explain"
+            if any(k.strip() == t for k in remove_kws) or t in ("not", "no"):
+                return "remove"
+            return "include"
+
         last_creator_action = None
         for clause in clauses:
-            cl = clause.lower()
-            cids = [f"Creator_{int(num):04d}" for num in re.findall(r"creator[_\s-]?(\d{1,4})", cl)]
+            # Handle explicit "swap out X for Y" / "replace X with Y" pairs in order
+            for m in swap_pattern.finditer(clause):
+                out_cid = f"Creator_{int(m.group(1)):04d}"
+                in_cid = f"Creator_{int(m.group(2)):04d}"
+                _apply_creator_action(out_cid, "remove")
+                _apply_creator_action(in_cid, "include")
+                last_creator_action = "include"
 
-            if cids:
+            clause_wo_swaps = swap_pattern.sub(" ", clause)
+            cl = clause_wo_swaps.lower()
+            cid_matches = list(re.finditer(r"creator[_\s-]?(\d{1,4})", cl))
+
+            if cid_matches:
+                # Clause-level fallback when action keywords trail or aren't directly before a cid
                 if any(k in cl for k in explain_kws):
-                    action = "explain"
+                    clause_fallback_action = "explain"
                 elif any(k in cl for k in remove_kws) or re.search(r"\bnot\s+creator|\bno\s+creator", cl):
-                    action = "remove"
+                    clause_fallback_action = "remove"
                 elif any(k in cl for k in include_kws) or re.search(r"\bback\s+creator", cl):
-                    action = "include"
+                    clause_fallback_action = "include"
                 else:
-                    action = last_creator_action or "explain"
+                    clause_fallback_action = last_creator_action or "explain"
 
-                last_creator_action = action
-                for cid in cids:
-                    if action == "explain":
-                        if cid not in explain_cids:
-                            explain_cids.append(cid)
-                    elif action == "remove":
-                        if cid not in excl:
-                            excl.append(cid)
-                        if cid in incl:
-                            incl.remove(cid)
-                        if cid not in removed_cids:
-                            removed_cids.append(cid)
-                    elif action == "include":
-                        if cid not in incl:
-                            incl.append(cid)
-                        if cid in excl:
-                            excl.remove(cid)
-                        if cid not in included_cids:
-                            included_cids.append(cid)
+                tok_matches = list(action_token_pattern.finditer(cl))
+                for cm in cid_matches:
+                    cid = f"Creator_{int(cm.group(1)):04d}"
+                    prior_toks = [tm for tm in tok_matches if tm.end() <= cm.start()]
+                    if prior_toks:
+                        action = _classify_action_token(prior_toks[-1].group(0))
+                    else:
+                        action = clause_fallback_action
+                    last_creator_action = action
+                    _apply_creator_action(cid, action)
 
             # Check non-creator text in the same clause for budget / goal preferences
             clause_no_cids = re.sub(r"creator[_\s-]?\d{1,4}", " ", clause, flags=re.IGNORECASE).strip()
@@ -1169,19 +1200,9 @@ class SpendItRightEngine:
                     new_budget = gem_pb["budget_inr"]
                     budget_changed = True
                 for cid in gem_pb["exclude_creators"]:
-                    if cid not in excl:
-                        excl.append(cid)
-                    if cid in incl:
-                        incl.remove(cid)
-                    if cid not in removed_cids:
-                        removed_cids.append(cid)
+                    _apply_creator_action(cid, "remove")
                 for cid in gem_pb["include_creators"]:
-                    if cid not in incl:
-                        incl.append(cid)
-                    if cid in excl:
-                        excl.remove(cid)
-                    if cid not in included_cids:
-                        included_cids.append(cid)
+                    _apply_creator_action(cid, "include")
                 for cid in gem_pb["explain_creators"]:
                     if cid not in explain_cids:
                         explain_cids.append(cid)

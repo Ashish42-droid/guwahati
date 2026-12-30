@@ -26,8 +26,8 @@ export default function GoalComposer({ goalInput, onChangeGoal, examples, creati
 
   function applyBudgetChip(budgetText) {
     const cleaned = goalInput
-      .replace(/₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:lakh|lac|l|k))?/gi, budgetText)
-      .replace(/\b\d+(?:\.\d+)?\s*(?:lakh|lac)\b/gi, budgetText);
+      .replace(/₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:crores?|crs?|lakh|lac|l|k))?/gi, budgetText)
+      .replace(/\b\d+(?:\.\d+)?\s*(?:crores?|crs?|lakh|lac)\b/gi, budgetText);
     if (cleaned !== goalInput) {
       onChangeGoal(cleaned);
     } else {
