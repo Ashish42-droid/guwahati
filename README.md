@@ -22,24 +22,25 @@
 ### System Design & Agent Conflict Resolution
 
 ```mermaid
-flowchart LR
-    U["Brand Manager\n(Plain-Language Goal / Pushback)"] --> UI["React + Vite + Tailwind\n(client/)"]
-    UI -->|"/api/campaigns, /api/validation"| GW["Express + Mongoose\n(server/ · port 5000)"]
-    GW <--> DB[("MongoDB\n(local JSON fallback)")]
-    GW -->|"/api/plan, /api/pushback"| CO["Coordinator\n(backend/agents.py · port 8000)"]
+flowchart TD
+    U["Brand Manager\n(Goal or Pushback)"] --> UI["React + Vite + Tailwind\n(client/)"]
+    UI -->|"/api/campaigns · /api/validation"| GW["Express + Mongoose Gateway\n(server/ · :5000)"]
+    GW <--> DB[("MongoDB\n(JSON fallback)")]
+    GW -->|"/api/plan · /api/pushback"| CO["Coordinator\n(backend/agents.py · :8000)"]
 
-    subgraph ML["Python ML Microservice (Strictly Causal < 2024-10-01)"]
+    subgraph ML["Python ML Service (Causal < 2024-10-01)"]
+        direction TB
         CO --> P["Goal & Pushback Parser\n(Regex + optional Gemini)"]
-        P --> TS["Trend Scout\nWeekly topic & niche slope"]
-        P --> II["Influencer Intel\nQuantile HGBR (p10/p50/p90) + CQR 80%"]
-        P --> CA["Campaign Auditor\nEngagement skew, volatility, ads, AI share"]
-        TS --> RES["Conflict Resolver & Budget Optimizer\nROI = pred_median × niche_fit × trend_mult × trust_score / price"]
+        P --> TS["Trend Scout\nWeekly topic slope"]
+        P --> II["Influencer Intel\nQuantile HGBR + 80% CQR"]
+        P --> CA["Campaign Auditor\nEngagement, volatility, ads, AI"]
+        TS --> RES["Conflict Resolver & Optimizer\nROI = median × fit × trend × trust / price"]
         II --> RES
         CA --> RES
     end
 
-    RES --> OUT["Unified Plan\n• Picks (Creator_XXXX) + 80% range\n• Skipped & Agent Disagreements\n• What Could Prove It Wrong"]
-    OUT --> GW
+    RES --> OUT["Unified Plan\nCreator_XXXX · 80% range · Trade-offs · Risks"]
+    OUT -.->|"JSON plan response"| GW
 ```
 
 **How Agent Disagreements Are Settled:**
