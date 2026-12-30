@@ -256,7 +256,7 @@ export default function ProofAndArchitecture({ onOpenWorkspace, onOpenValidation
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#93a7be] max-w-[40ch]">
               Real usernames, video links, and captions are removed before scoring. You only see
-              past performance patterns and privacy-safe example names.
+              past performance patterns and anonymized Creator_XXXX IDs.
             </p>
           </div>
 

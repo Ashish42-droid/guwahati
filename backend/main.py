@@ -11,8 +11,6 @@ import time
 import joblib
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend.env import get_configured_gemini_model, get_gemini_api_key, load_project_env
@@ -32,7 +30,6 @@ from backend.validation import (
 ENGINE_CACHE = DATA_DIR / "engine_bundle.joblib"
 RUNTIME_CACHE = DATA_DIR / "runtime_engine.joblib"
 VAL_CACHE = DATA_DIR / "validation_cache.json"
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
 def _sync_validation_llm_cache(val_obj: dict) -> dict:
@@ -187,10 +184,10 @@ def run_llm_baseline(force: bool = Query(default=True)):
         raise HTTPException(status_code=502, detail=str(exc))
 
 
-if FRONTEND_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
-
-
 @app.get("/")
 def serve_index():
-    return FileResponse(str(FRONTEND_DIR / "index.html"))
+    return {
+        "service": "spend-it-right-ml",
+        "status": "ok",
+        "ui_hint": "Use the React app via Express (http://127.0.0.1:5000) or Vite (http://127.0.0.1:5173).",
+    }

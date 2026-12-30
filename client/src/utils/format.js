@@ -408,25 +408,18 @@ const LAST_NAMES = [
 
 export function getCreatorDisplayName(creator) {
   if (!creator) return "";
-  if (creator.creator_name) return creator.creator_name;
-  const cid = String(creator.creator_id || creator || "");
-  const m = cid.match(/(\d+)/);
-  if (!m) return cid;
-  const total = FIRST_NAMES.length * LAST_NAMES.length;
-  const idx = (parseInt(m[1], 10) - 1) % total;
-  const r = idx % FIRST_NAMES.length;
-  const q = Math.floor(idx / FIRST_NAMES.length);
-  const fIdx = (r * 19 + 7) % FIRST_NAMES.length;
-  const lIdx = (q + r * 17 + 11) % LAST_NAMES.length;
-  return `${FIRST_NAMES[fIdx]} ${LAST_NAMES[lIdx]}`;
+  if (typeof creator === "string") return creator;
+  return creator.creator_id || creator.creator_name || "";
 }
 
 export function getInitials(name) {
-  const parts = String(name || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (!parts.length) return "?";
+  const s = String(name || "").trim();
+  if (!s) return "?";
+  const cidMatch = s.match(/creator[_\s-]?(\d+)/i);
+  if (cidMatch) {
+    return cidMatch[1].slice(-3);
+  }
+  const parts = s.split(/\s+/).filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -467,8 +460,7 @@ export function buildPlanSummaryText(plan, title = "Creator Campaign Plan") {
 export function exportPlanCsv(plan, title = "creator-plan") {
   if (!plan?.recommendations?.length) return;
   const headers = [
-    "Creator name (example)",
-    "Reference code",
+    "Creator ID (anonymized)",
     "Creator size",
     "Main category",
     "Suggested video style",
@@ -487,7 +479,6 @@ export function exportPlanCsv(plan, title = "creator-plan") {
     const rel = getReliabilityInfo(r.trust_score, r.audit_status).label;
     const watchout = (r.audit_flags || []).map((f) => sanitizePlainText(f)).join("; ");
     return [
-      `"${String(getCreatorDisplayName(r)).replace(/"/g, '""')}"`,
       r.creator_id,
       `"${fmtTier(r.tier)}"`,
       `"${fmtTopic(r.topic)}"`,

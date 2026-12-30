@@ -19,9 +19,39 @@
    - **Campaign Auditor (`backend/models.py`):** Audits pre-cutoff engagement integrity (engagement-rate skew vs. comment/like ratio, viral-spike volatility, ad saturation, and AI-content share).
    - **Coordinator (`backend/agents.py`):** Parses plain-language goals, settles agent disagreements, optimizes budget allocation, and handles conversational pushback.
 
+### System Design & Agent Conflict Resolution
+
+```mermaid
+flowchart LR
+    U["Brand Manager\n(Plain-Language Goal / Pushback)"] --> UI["React + Vite + Tailwind\n(client/)"]
+    UI -->|"/api/campaigns, /api/validation"| GW["Express + Mongoose\n(server/ · port 5000)"]
+    GW <--> DB[("MongoDB\n(local JSON fallback)")]
+    GW -->|"/api/plan, /api/pushback"| CO["Coordinator\n(backend/agents.py · port 8000)"]
+
+    subgraph ML["Python ML Microservice (Strictly Causal < 2024-10-01)"]
+        CO --> P["Goal & Pushback Parser\n(Regex + optional Gemini)"]
+        P --> TS["Trend Scout\nWeekly topic & niche slope"]
+        P --> II["Influencer Intel\nQuantile HGBR (p10/p50/p90) + CQR 80%"]
+        P --> CA["Campaign Auditor\nEngagement skew, volatility, ads, AI share"]
+        TS --> RES["Conflict Resolver & Budget Optimizer\nROI = pred_median × niche_fit × trend_mult × trust_score / price"]
+        II --> RES
+        CA --> RES
+    end
+
+    RES --> OUT["Unified Plan\n• Picks (Creator_XXXX) + 80% range\n• Skipped & Agent Disagreements\n• What Could Prove It Wrong"]
+    OUT --> GW
+```
+
+**How Agent Disagreements Are Settled:**
+- **Trend Scout vs. Campaign Auditor:** When a creator posts in a fast-growing topic (`fast_growing` / `growing`) but triggers an auditor review flag (e.g., high likes with unusually low comments, extreme view volatility, heavy ad share, or high AI-clip share), **Campaign Auditor holds them out by default** unless the manager explicitly forces them back in via pushback. The creator surfaces in **Risks & Skipped** with a neutral, non-accusatory review note.
+- **High Views vs. Niche Fit:** `topic_fit_scores` heavily prioritizes the core product topic (`1.85` / `1.65` / `1.35`), gives secondary topics `0.95`, and penalizes unrelated primary topics to `0.25` (below the `0.60` eligibility floor) so high-view off-niche creators do not hijack unrelated campaigns.
+- **High Uncertainty vs. Steadiness:** Creators with wide 80% CQR intervals or fewer than 12 historical posts are explicitly annotated with uncertainty notes; asking for `"safer, steadier picks"` further down-weights wide-swing and lower-trust profiles.
+- **Human-in-the-Loop Pushback:** Managers can override exclusions, replace creators, or adjust budgets (`₹0` to crores) in plain words. Contradictory instructions on the same creator resolve by last-mentioned action.
+
 ### Privacy & Simulation Disclosure
 
-- All creator IDs are deterministically anonymized (`Creator_0001`–`Creator_1607`); raw `author_id`, `video_id`, and post text descriptions are stripped.
+- All creator profiles are deterministically anonymized as **`Creator_XXXX`** (`Creator_0001`–`Creator_1607`) across the UI, CSV exports, and chat replies; raw `author_id`, `video_id`, and post text descriptions are stripped.
+- Audit flags mark unusual patterns **to review before booking**, never as accusations.
 - **Real data:** Day-7 views (`play_count`), likes, comments, shares, collects, pre-post follower counts (`creator_daily`), dates, topics, and content metadata.
 - **Simulated data (clearly labeled):** Creator INR rate cards (`simulated_price_inr`, computed purely from pre-cutoff follower counts) and campaign budgets.
 

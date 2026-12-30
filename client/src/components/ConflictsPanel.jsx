@@ -41,7 +41,7 @@ export default function ConflictsPanel({
             className="inline-flex items-center gap-1 text-xs font-medium text-[#fbbf24] hover:text-[#fde68a] transition-colors cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{showRisks ? "Hide warnings" : "What could go wrong?"}</span>
+            <span>{showRisks ? "Hide risks" : "What could prove this plan wrong?"}</span>
             {showRisks ? (
               <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
             ) : (
@@ -55,7 +55,7 @@ export default function ConflictsPanel({
         <div className="rounded-xl bg-[#f5b041]/10 border border-[#f5b041]/25 p-3.5 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#fcd34d]">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Keep in mind before spending</span>
+            <span>What could prove this plan wrong</span>
           </div>
           <ul className="text-xs text-[#fde68a]/90 list-disc pl-5 space-y-1">
             {risks.map((r, i) => (

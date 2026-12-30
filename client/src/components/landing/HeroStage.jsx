@@ -110,8 +110,8 @@ export default function HeroStage({
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#93a7be] max-w-[40ch]">
               Trending topics shows what people are watching more. Our view checker estimates
-              typical views and a likely range for each post. Creator check flags suspicious likes
-              or views that swing a lot from post to post. When signals disagree, we show you why.
+              typical views and a likely range for each post. Creator check flags unusual
+              engagement patterns or views that swing a lot from post to post for review before booking. When signals disagree, we show you why.
             </p>
           </div>
 

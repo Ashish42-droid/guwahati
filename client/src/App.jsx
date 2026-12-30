@@ -77,7 +77,7 @@ export default function App() {
   const [selectedRevisionIdx, setSelectedRevisionIdx] = useState(null);
   const [expandedCreator, setExpandedCreator] = useState(null);
   const [highlightedCreator, setHighlightedCreator] = useState(null);
-  const [showRisks, setShowRisks] = useState(false);
+  const [showRisks, setShowRisks] = useState(true);
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
   const [goalInput, setGoalInput] = useState(EXAMPLES[0].goal);
@@ -664,7 +664,7 @@ export default function App() {
                   <div className="flex items-center gap-2 min-w-0">
                     <Info className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" aria-hidden="true" />
                     <span>
-                      Prices shown are <strong className="text-[#dce6f2]">rough estimates</strong> based on follower size — always confirm real quotes before booking. Example names protect creator privacy.
+                      Prices shown are <strong className="text-[#dce6f2]">rough estimates</strong> based on follower size — always confirm real quotes before booking. Creators are anonymized as <span className="font-mono-code text-[#dce6f2]">Creator_XXXX</span> IDs.
                     </span>
                   </div>
                   <button

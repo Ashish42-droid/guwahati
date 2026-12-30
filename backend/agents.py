@@ -413,49 +413,94 @@ class SpendItRightEngine:
             niche_text,
         )
 
-        # Map plain-language goal to real dataset topics & niche subtopics
-        inferred_topics = []
-        inferred_subtopics = []
+        # Map plain-language goal to real dataset topics & niche subtopics using word-boundary checks
+        # so tokens like "ev"/"car"/"app" never collide with "review"/"skincare"/"apparel".
+        def _has_any(kws: list[str]) -> bool:
+            pat = r"\b(?:" + "|".join(re.escape(k) for k in kws) + r")\b"
+            return bool(re.search(pat, niche_text))
 
-        if any(k in niche_text for k in ["sunscreen", "spf", "sunblock", "uv"]):
-            inferred_topics.extend(["Beauty_Fashion", "Shopping_Products", "Lifestyle"])
-            inferred_subtopics.extend(["sunscreen", "skincare", "beauty", "review", "tutorial"])
-        if any(k in niche_text for k in ["skincare", "skin", "serum", "moisturizer", "cleanser", "acne", "glow"]):
-            inferred_topics.extend(["Beauty_Fashion", "Lifestyle", "Shopping_Products"])
-            inferred_subtopics.extend(["skincare", "beauty", "tutorial", "grwm"])
-        if any(k in niche_text for k in ["makeup", "lipstick", "mascara", "foundation", "beauty", "cosmetic", "hair"]):
-            inferred_topics.extend(["Beauty_Fashion", "Shopping_Products"])
-            inferred_subtopics.extend(["makeup", "beauty", "grwm", "tutorial"])
-        has_fitness = any(k in niche_text for k in ["fitness", "gym", "workout", "protein", "health", "sport", "running", "recovery"])
+        inferred_topics: list[str] = []
+        inferred_subtopics: list[str] = []
+
+        has_sunscreen = _has_any(["sunscreen", "sunscreens", "spf", "sunblock", "uv"])
+        has_skincare = _has_any(["skincare", "skin care", "skin", "serum", "moisturizer", "moisturiser", "cleanser", "acne", "glow"])
+        has_makeup = _has_any(["makeup", "make-up", "lipstick", "mascara", "foundation", "beauty", "cosmetic", "cosmetics", "hair", "haircare", "shampoo"])
+        has_fashion = _has_any(["clothes", "clothing", "fashion", "apparel", "shoes", "shoe", "sneaker", "sneakers", "dress", "outfit", "outfits", "wear", "wardrobe", "jewelry", "jewellery", "accessories", "handbag", "bag", "watch"])
+        has_fitness = _has_any(["fitness", "gym", "workout", "workouts", "protein", "health", "sport", "sports", "running", "runner", "recovery", "yoga", "athletic"])
+        has_food = _has_any([
+            "coffee", "espresso", "latte", "cafe", "tea", "matcha", "beverage", "beverages",
+            "food", "snack", "snacks", "cook", "cooking", "recipe", "recipes", "kitchen",
+            "meal", "meals", "chocolate", "dessert", "bakery", "nutrition",
+        ]) or (_has_any(["drink", "drinks"]) and not has_fitness)
+        has_ev_auto = _has_any([
+            "ev", "evs", "electric car", "electric vehicle", "car", "cars", "auto", "automotive",
+            "bike", "bikes", "motorcycle", "scooter", "suv", "vehicle", "vehicles", "sedan", "automobile",
+        ])
+        has_gaming = _has_any(["gaming", "gamer", "gamers", "esports", "console", "playstation", "xbox", "nintendo", "headset"])
+        has_tech_device = _has_any([
+            "smartphone", "smartphones", "phone", "phones", "mobile", "laptop", "laptops",
+            "pc", "gadget", "gadgets", "tech", "technology", "tablet", "earbuds", "smartwatch",
+            "camera", "electronics", "desk", "app", "software", "saas",
+        ])
+        has_music_dance = _has_any(["music", "dance", "song", "songs", "concert", "guitar", "piano", "audio", "speaker", "speakers"])
+        has_entertainment = _has_any(["movie", "movies", "film", "tv", "show", "series", "book", "books", "novel", "anime", "cinema", "streaming", "podcast"])
+
+        # Explicit lifestyle / personal-growth cues only (never auto-appended on unrelated products)
+        has_college = _has_any(["college", "student", "students", "campus", "hostel", "dorm", "university", "youth", "gen z"])
+        has_lifestyle = _has_any(["lifestyle", "vlog", "vlogs", "daily life", "travel", "home decor", "interior"])
+        has_productivity = _has_any(["productivity", "life hack", "life hacks", "lifehack", "personal growth", "habit", "habits", "study", "career", "self improvement", "tips"])
+
+        # Put the most specific primary product topic FIRST.
+        if has_sunscreen:
+            inferred_topics.append("Beauty_Fashion")
+            inferred_subtopics.extend(["sunscreen", "skincare", "beauty"])
+        if has_skincare:
+            inferred_topics.append("Beauty_Fashion")
+            inferred_subtopics.extend(["skincare", "beauty"])
+        if has_makeup:
+            inferred_topics.append("Beauty_Fashion")
+            inferred_subtopics.extend(["makeup", "beauty", "grwm"])
+        if has_fashion:
+            inferred_topics.append("Beauty_Fashion")
+            inferred_subtopics.extend(["beauty", "grwm"])
         if has_fitness:
-            inferred_topics.extend(["Sports_Fitness", "Lifestyle"])
-            inferred_subtopics.extend(["fitness"])
-        if any(k in niche_text for k in ["college", "student", "campus", "hostel", "dorm", "university", "youth", "gen z"]):
-            inferred_topics.extend(["Lifestyle", "Life_hacks_Personal_growth"])
-            inferred_subtopics.append("college")
-            if not any(k in niche_text for k in ["tech", "phone", "smartphone", "laptop", "gaming", "gamer"]):
-                inferred_subtopics.append("budget")
-        food_kws = ["food", "snack", "coffee", "cook", "cooking", "recipe", "kitchen", "meal"]
-        if any(k in niche_text for k in food_kws) or ("drink" in niche_text and not has_fitness):
-            inferred_topics.extend(["Cooking_Food", "Lifestyle"])
-            inferred_subtopics.extend(["cooking"])
-        if any(k in niche_text for k in [
-            "tech", "app", "laptop", "phone", "smartphone", "mobile", "gadget",
-            "desk", "gaming", "gamer", "esports", "console", "headset", "pc",
-        ]):
-            inferred_topics.extend(["Life_hacks_Personal_growth", "Shopping_Products"])
+            inferred_topics.append("Sports_Fitness")
+            inferred_subtopics.append("fitness")
+        if has_food:
+            inferred_topics.append("Cooking_Food")
+            inferred_subtopics.append("cooking")
+        if has_ev_auto:
+            inferred_topics.extend(["Shopping_Products", "Others"])
             inferred_subtopics.extend(["tech", "review"])
-        if re.search(
-            r"\b(?:budget|affordable|cheap|dupe)\b",
-            niche_text,
-        ):
+        if has_gaming:
+            inferred_topics.extend(["Shopping_Products", "Movies_TV_Books"])
+            inferred_subtopics.extend(["tech", "review"])
+        elif has_tech_device:
+            inferred_topics.append("Shopping_Products")
+            inferred_subtopics.extend(["tech", "review"])
+        if has_music_dance:
+            inferred_topics.append("Dance_Music")
+        if has_entertainment:
+            inferred_topics.append("Movies_TV_Books")
+
+        # Secondary audience / context tags ONLY when explicitly requested
+        if has_college:
+            inferred_subtopics.append("college")
+            if "Lifestyle" not in inferred_topics:
+                inferred_topics.append("Lifestyle")
+        if has_lifestyle and "Lifestyle" not in inferred_topics:
+            inferred_topics.append("Lifestyle")
+        if has_productivity and "Life_hacks_Personal_growth" not in inferred_topics:
+            inferred_topics.append("Life_hacks_Personal_growth")
+
+        if re.search(r"\b(?:budget|affordable|cheap|dupe|dupes)\b", niche_text):
             inferred_subtopics.append("budget")
 
         matched_topics_directly = bool(inferred_topics)
         matched_subtopics_directly = bool(inferred_subtopics)
 
         if not inferred_topics:
-            inferred_topics = ["Beauty_Fashion", "Lifestyle", "Shopping_Products"]
+            inferred_topics = ["Beauty_Fashion", "Shopping_Products"]
         if not inferred_subtopics:
             inferred_subtopics = ["skincare", "review", "tutorial"]
 
@@ -628,7 +673,7 @@ class SpendItRightEngine:
                         "Try allowing more creator sizes, adding back creators you removed, or raising your budget."
                     ),
                     "data_source": "Based on real short-form video creator data (1,607 anonymous profiles).",
-                    "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Example names protect creator privacy.",
+                    "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Creators are anonymized as Creator_XXXX IDs.",
                 },
                 "recommendations": [],
                 "trade_offs_and_skipped": [],
@@ -640,6 +685,8 @@ class SpendItRightEngine:
             }
 
         # Evaluate relevance & predict reach using creator's real primary topic and format
+        core_topic = parsed["inferred_topics"][0] if parsed["inferred_topics"] else None
+        secondary_topics = set(parsed["inferred_topics"][1:])
         mod_targets = target_subtopics & modifier_pool
         eval_topics = []
         best_subtopics = []
@@ -652,30 +699,29 @@ class SpendItRightEngine:
             mod_overlap = c_subs & mod_targets
             irr_tags = c_subs & off_vertical_tags
 
-            t_shares = rec["_t_shares"]
-            if t_shares is not None:
-                t_share = sum(t_shares.get(t, 0.0) for t in target_topics)
-            else:
-                t_share = 1.0 if c_topic in target_topics else 0.0
-            in_primary = c_topic in target_topics
-
-            if in_primary:
-                fit = 1.15 + 0.35 * min(1.0, t_share / 0.6)
-                if core_overlap:
-                    fit += 0.25 + 0.10 * min(2, len(core_overlap) - 1)
-                if mod_overlap:
-                    fit += 0.10 * min(2, len(mod_overlap))
+            if c_topic == core_topic:
+                # Primary topic matches campaign's core product topic
+                if len(core_overlap) >= 2:
+                    fit = 1.85
+                elif len(core_overlap) == 1:
+                    fit = 1.65
+                else:
+                    fit = 1.35
                 best_sub = sorted(core_overlap or mod_overlap)[0] if (core_overlap or mod_overlap) else None
+                # Gentle tie-breaker for noisy off-vertical dataset tags on core-topic creators
+                if irr_tags:
+                    fit *= 0.85 ** len(irr_tags)
+            elif c_topic in secondary_topics:
+                # Secondary topic match only
+                fit = 0.95
+                best_sub = sorted(core_overlap or mod_overlap)[0] if (core_overlap or mod_overlap) else None
+                if irr_tags:
+                    fit *= 0.58 ** len(irr_tags)
             else:
-                # Off-topic primary categories cannot climb to the top from noisy subtopic overlaps alone
-                fit = 0.30 + 0.30 * t_share
-                if core_overlap and t_share >= 0.25:
-                    fit += 0.20
-                best_sub = sorted(core_overlap)[0] if (core_overlap and t_share >= 0.25) else None
-
-            # Penalize irrelevant vertical tags (e.g., makeup / grwm in a gaming smartphone campaign)
-            if irr_tags:
-                fit *= 0.58 ** len(irr_tags)
+                # Unrelated primary topic (e.g., Life_hacks_Personal_growth on sunscreen or EV car):
+                # heavily penalize so generic high-view creators cannot hijack unrelated campaigns.
+                fit = 0.25
+                best_sub = None
 
             # Prefer creators whose recent posts are predominantly English when query is in English
             if rec["english_ratio"] < 0.3:
@@ -872,7 +918,7 @@ class SpendItRightEngine:
                 "min_eligible_price_inr": min_eligible_price,
                 "empty_state_message": empty_state_message,
                 "data_source": "Based on real short-form video creator data (1,607 anonymous profiles).",
-                "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Example names protect creator privacy.",
+                "simulated_label": "Prices are rough estimates based on follower size — confirm actual quotes before booking. Creators are anonymized as Creator_XXXX IDs.",
             },
             "recommendations": selected,
             "trade_offs_and_skipped": trade_offs,
@@ -978,7 +1024,6 @@ class SpendItRightEngine:
             "top_recommendations": [
                 {
                     "creator_id": r["creator_id"],
-                    "creator_name": r.get("creator_name") or get_fake_creator_name(r["creator_id"]),
                     "tier": r["tier"],
                     "followers": r["followers"],
                     "topic": r["topic"],
@@ -994,7 +1039,6 @@ class SpendItRightEngine:
             "skipped_trade_offs": [
                 {
                     "creator_id": s["creator_id"],
-                    "creator_name": s.get("creator_name") or get_fake_creator_name(s["creator_id"]),
                     "simulated_price_inr": s["simulated_price_inr"],
                     "trust_score": s["trust_score"],
                     "skip_reason": s.get("skip_reason"),
@@ -1009,10 +1053,11 @@ class SpendItRightEngine:
             "You are a calm, practical marketing advisor helping a business owner who sells products online. "
             "Reply in 2 to 4 short plain-text sentences (no markdown, no exclamation marks, no emojis, no long dashes). "
             'Use everyday business words and address the user as "you". Focus on what the numbers mean for their budget and reach. '
-            "Never mention ML jargon (p10, p50, p90, quantile, CQR, Log-MAE, trust score decimals, dataset IDs, or agents). "
+            "Never mention ML jargon (p10, p50, p90, quantile, CQR, Log-MAE, trust score decimals, or agents). "
+            "Always refer to creators strictly by their anonymized ID (e.g. Creator_0638), never by real or synthetic human names. "
             "Say 'reliable', 'check first', or 'flagged' instead of decimal trust scores. "
             "Say 'typical views' and 'estimated price' (mention real quotes need confirming once only if helpful). "
-            "Never promise guaranteed sales or orders. Only mention names, rupee amounts, and view counts that appear exactly in the data below.\n\n"
+            "Never promise guaranteed sales or orders. Only mention creator IDs, rupee amounts, and view counts that appear exactly in the data below.\n\n"
             f"Business owner message: {message}\n\n"
             f"Verified Plan Data:\n{json.dumps(context)}"
         )
@@ -1237,7 +1282,7 @@ class SpendItRightEngine:
                 in_plan = any(r["creator_id"] == cid for r in updated_plan["recommendations"])
                 status_txt = "is in your plan" if in_plan else "was left out because other creators gave more views per rupee or matched your product better"
                 reply_parts.append(
-                    f"{info['creator_name']} ({_humanize_tier(info['tier'])}, {info['followers']:,} followers) "
+                    f"{info['creator_id']} ({_humanize_tier(info['tier'])}, {info['followers']:,} followers) "
                     f"{status_txt}. Expect around {info['pred_median']:,} views in the first 7 days "
                     f"(likely {info['pred_low']:,} to {info['pred_high']:,}) at an est. ₹{info['simulated_price_inr']:,}. "
                     f"{rel_phrase} {flags}"
@@ -1247,11 +1292,9 @@ class SpendItRightEngine:
         summary = updated_plan["summary"]
         actions_desc = []
         if removed_cids:
-            removed_labels = [get_fake_creator_name(c) for c in removed_cids]
-            actions_desc.append(f"Removed {', '.join(removed_labels)}")
+            actions_desc.append(f"Removed {', '.join(removed_cids)}")
         if included_cids:
-            included_labels = [get_fake_creator_name(c) for c in included_cids]
-            actions_desc.append(f"Added {', '.join(included_labels)}")
+            actions_desc.append(f"Added {', '.join(included_cids)}")
         if budget_changed:
             actions_desc.append(f"set budget to ₹{new_budget:,}")
         if goal_modifiers:
